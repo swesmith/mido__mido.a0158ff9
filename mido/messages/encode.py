@@ -59,8 +59,6 @@ def encode_message(msg):
 
     encode = _SPECIAL_CASES.get(msg['type'])
     if encode:
-        return encode(msg)
-    else:
         spec = SPEC_BY_TYPE[msg['type']]
         status_byte = spec['status_byte']
 
@@ -70,3 +68,5 @@ def encode_message(msg):
         data = [msg[name] for name in spec['value_names'] if name != 'channel']
 
         return [status_byte] + data
+    else:
+        return encode(msg)
