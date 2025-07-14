@@ -547,23 +547,42 @@ class MetaMessage(BaseMessage):
 
     @classmethod
     def from_bytes(cls, msg_bytes):
-        if msg_bytes[0] != 0xff:
-            raise ValueError('bytes does not correspond to a MetaMessage.')
-        scan_end = 2
-        data = []
-        flag = True
-        while flag and scan_end < len(msg_bytes):
-            scan_end += 1
-            length_data = msg_bytes[2:scan_end]
-            length = decode_variable_int(length_data)
-            data = msg_bytes[scan_end:]
-            if length == len(data):
-                flag = False
-        if flag:
-            raise ValueError('Bad data. Cannot be converted to message.')
-        msg = build_meta_message(msg_bytes[1], data)
-        return msg
-
+        """Parse a meta message from bytes.
+    
+        Returns a new message object.
+        """
+        if not msg_bytes or msg_bytes[0] != 0xff:
+            raise ValueError('Message does not start with 0xff (meta)')
+    
+        if len(msg_bytes) < 3:
+            raise ValueError('Meta message too short')
+    
+        # Get the meta type byte
+        type_byte = msg_bytes[1]
+    
+        # Parse the variable length size
+        i = 2
+        length_bytes = []
+        while i < len(msg_bytes) and (msg_bytes[i] & 0x80):
+            length_bytes.append(msg_bytes[i] & 0x7F)
+            i += 1
+    
+        if i < len(msg_bytes):
+            length_bytes.append(msg_bytes[i])
+            i += 1
+        else:
+            raise ValueError('Unexpected end of message while reading variable length')
+    
+        data_length = decode_variable_int(length_bytes)
+    
+        # Extract the data bytes
+        data = msg_bytes[i:i+data_length]
+    
+        if len(data) < data_length:
+            raise ValueError('Message too short, expected {} data bytes'.format(data_length))
+    
+        # Build and return a meta message
+        return build_meta_message(type_byte, data)
     def _get_value_names(self):
         """Used by BaseMessage.__repr__()."""
         spec = _META_SPEC_BY_TYPE[self.type]
