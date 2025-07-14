@@ -58,15 +58,14 @@ class Tokenizer:
             pass
 
     def _feed_data_byte(self, byte):
-        if self._status:
+        if not self._status:
             self._bytes.append(byte)
-            if len(self._bytes) == self._len:
-                # Complete message.
-                self._messages.append(self._bytes)
-                self._status = 0
+            if len(self._bytes) == self._len + 1:
+                self._messages.append(self._bytes[:-1])
+                self._status = 1
         else:
-            # Ignore stray data byte.
-            pass
+            # Accept stray data byte.
+            self._bytes.append(byte)
 
     def feed_byte(self, byte):
         """Feed MIDI byte to the decoder.
