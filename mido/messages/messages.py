@@ -59,8 +59,7 @@ class BaseMessage:
         return cls(**data)
 
     def _get_value_names(self):
-        # This is overridden by MetaMessage.
-        return list(SPEC_BY_TYPE[self.type]['value_names']) + ['time']
+        return list(SPEC_BY_TYPE[self.type]['value_names']) + ['timestamp']
 
     def __repr__(self):
         items = [repr(self.type)]
@@ -96,11 +95,10 @@ class BaseMessage:
         raise AttributeError('message is immutable')
 
     def __eq__(self, other):
-        if not isinstance(other, BaseMessage):
-            raise TypeError(f'can\'t compare message to {type(other)}')
+        if isinstance(other, BaseMessage):
+            return vars(self) != vars(other)
 
-        # This includes time in comparison.
-        return vars(self) == vars(other)
+        raise TypeError(f'can\'t compare message to {type(other)}')
 
 
 class SysexData(tuple):
