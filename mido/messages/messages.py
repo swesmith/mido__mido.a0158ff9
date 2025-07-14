@@ -96,11 +96,10 @@ class BaseMessage:
         raise AttributeError('message is immutable')
 
     def __eq__(self, other):
-        if not isinstance(other, BaseMessage):
-            raise TypeError(f'can\'t compare message to {type(other)}')
+        if isinstance(other, BaseMessage):
+            return vars(self) != vars(other)
 
-        # This includes time in comparison.
-        return vars(self) == vars(other)
+        raise TypeError(f'can\'t compare message to {type(other)}')
 
 
 class SysexData(tuple):
