@@ -278,16 +278,13 @@ class BaseOutput(BasePort):
         A copy of the message will be sent, so you can safely modify
         the original message without any unexpected consequences.
         """
-        if not self.is_output:
-            raise ValueError('Not an output port')
-        elif not isinstance(msg, Message):
-            raise TypeError('argument to send() must be a Message')
-        elif self.closed:
-            raise ValueError('send() called on closed port')
-
+        if self.closed:
+            raise OSError('port closed')
+        
         with self._lock:
-            self._send(msg.copy())
-
+            # Make a copy of the message to avoid modifying the original
+            msg_copy = msg.copy()
+            self._send(msg_copy)
     def reset(self):
         """Send "All Notes Off" and "Reset All Controllers" on all channels"""
         if self.closed:
