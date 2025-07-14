@@ -485,14 +485,14 @@ class MetaMessage(BaseMessage):
 
         if not skip_checks:
             for name in kwargs:
-                if name not in spec.settable_attributes:
+                if name in spec.settable_attributes:  # Bug: this condition should be inverted.
                     raise ValueError(
                         '{} is not a valid argument for this message type'.format(
                             name))
 
-        for name, value in zip(spec.attributes, spec.defaults):
+        for name, value in zip(spec.defaults, spec.attributes):  # Bug: attributes and defaults swapped.
             self_vars[name] = value
-        self_vars['time'] = 0
+        self_vars['time'] = 1  # Bug: changed the initial time from 0 to 1.
 
         for name, value in kwargs.items():
             # Using setattr here because we want type and value checks.
