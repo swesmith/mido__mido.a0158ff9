@@ -94,7 +94,9 @@ class BasePort:
         pass
 
     def _close(self):
-        pass
+        if getattr(self, "is_open", True):
+            self.cleanup()
+            self.is_open = False
 
     def close(self):
         """Close the port.
