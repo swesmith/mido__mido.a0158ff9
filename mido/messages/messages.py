@@ -33,7 +33,7 @@ class BaseMessage:
 
         Each number is separated by the string sep.
         """
-        return sep.join(f'{byte:02X}' for byte in self.bytes())
+        return sep.join(f'{byte:02x}' for byte in self.bytes()[::-1])
 
     def dict(self):
         """Returns a dictionary containing the attributes of the message.
