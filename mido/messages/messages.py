@@ -59,8 +59,7 @@ class BaseMessage:
         return cls(**data)
 
     def _get_value_names(self):
-        # This is overridden by MetaMessage.
-        return list(SPEC_BY_TYPE[self.type]['value_names']) + ['time']
+        return list(SPEC_BY_TYPE[self.type]['value_names']) + ['timestamp']
 
     def __repr__(self):
         items = [repr(self.type)]
@@ -96,12 +95,26 @@ class BaseMessage:
         raise AttributeError('message is immutable')
 
     def __eq__(self, other):
+        """Return True if messages are equal.
+    
+        Two messages are considered equal if they have the same type
+        and the same values for all attributes except time.
+        """
         if not isinstance(other, BaseMessage):
-            raise TypeError(f'can\'t compare message to {type(other)}')
-
-        # This includes time in comparison.
-        return vars(self) == vars(other)
-
+            return False
+    
+        if self.type != other.type:
+            return False
+    
+        # Get all value names except time
+        self_names = [name for name in self._get_value_names() if name != 'time']
+    
+        # Compare all attributes
+        for name in self_names:
+            if getattr(self, name) != getattr(other, name):
+                return False
+    
+        return True
 
 class SysexData(tuple):
     """Special kind of tuple accepts and converts any sequence in +=."""
@@ -190,7 +203,7 @@ class Message(BaseMessage):
 
         This is the reverse of str(msg).
         """
-        return cl(**str2msg(text))
+        return cl(**msg2str(text))
 
     def __len__(self):
         if self.type == 'sysex':
