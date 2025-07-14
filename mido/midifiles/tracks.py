@@ -55,14 +55,12 @@ class MidiTrack(list):
         return self.__class__(list.__mul__(self, other))
 
     def __repr__(self):
-        if len(self) == 0:
-            messages = ''
-        elif len(self) == 1:
-            messages = f'[{self[0]}]'
+        """Return a string representation of the MidiTrack."""
+        name = self.name
+        if name:
+            return f"<MidiTrack '{name}' {len(self)} messages>"
         else:
-            messages = '[\n  {}]'.format(',\n  '.join(repr(m) for m in self))
-        return f'{self.__class__.__name__}({messages})'
-
+            return f"<MidiTrack {len(self)} messages>"
 
 def _to_abstime(messages, skip_checks=False):
     """Convert messages to absolute time."""
