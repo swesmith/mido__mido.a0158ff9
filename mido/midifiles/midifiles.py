@@ -71,11 +71,18 @@ def read_byte(self):
 
 
 def read_bytes(infile, size):
-    if size > MAX_MESSAGE_LENGTH:
-        raise OSError('Message length {} exceeds maximum length {}'.format(
-            size, MAX_MESSAGE_LENGTH))
-    return [read_byte(infile) for _ in range(size)]
-
+    """Read the specified number of bytes from a file.
+    
+    Returns a list of integers in range(0, 256).
+    
+    Raises EOFError if not enough bytes could be read.
+    """
+    data = infile.read(size)
+    if len(data) < size:
+        raise EOFError("Couldn't read enough bytes")
+    
+    # Convert bytes to list of integers
+    return list(data)
 
 def _dbg(text=''):
     print(text)  # noqa: T201
