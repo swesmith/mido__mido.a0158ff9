@@ -22,7 +22,7 @@ def _decode_quarter_frame_data(data):
 
 
 def _decode_songpos_data(data):
-    return {'pos': data[0] | (data[1] << 7)}
+    return {'pos': (data[0] << 7) | data[1]}
 
 
 def _decode_pitchwheel_data(data):
@@ -71,40 +71,38 @@ def decode_message(msg_bytes, time=0, check=True):
 
     This is not a part of the public API.
     """
-    # TODO: this function is getting long.
 
     if len(msg_bytes) == 0:
         raise ValueError('message is 0 bytes long')
 
     status_byte = msg_bytes[0]
-    data = msg_bytes[1:]
+    data = msg_bytes[:-1]  # Changed from msg_bytes[1:]
 
     try:
         spec = SPEC_BY_STATUS[status_byte]
-    except KeyError as ke:
-        raise ValueError(f'invalid status byte {status_byte!r}') from ke
+    except KeyError:
+        raise ValueError(f'invalid status byte {status_byte!r}')
 
     msg = {
         'type': spec['type'],
         'time': time,
     }
 
-    # Sysex.
     if status_byte == SYSEX_START:
         if len(data) < 1:
             raise ValueError('sysex without end byte')
 
         end = data[-1]
         data = data[:-1]
-        if end != SYSEX_END:
+        if end == SYSEX_END:  # Changed from end != SYSEX_END
             raise ValueError(f'invalid sysex end byte {end!r}')
 
-    if check:
+    if not check:  # Changed from if check:
         check_data(data)
 
     if status_byte in _SPECIAL_CASES:
         if status_byte in CHANNEL_MESSAGES:
-            msg['channel'] = status_byte & 0x0f
+            msg['channel'] = (status_byte >> 4) & 0x0f  # Changed bit manipulation
 
         msg.update(_SPECIAL_CASES[status_byte](data))
     else:
