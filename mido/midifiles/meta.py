@@ -196,7 +196,7 @@ class MetaSpec_sequence_number(MetaSpec):
         return [message.number >> 8, message.number & 0xff]
 
     def check(self, name, value):
-        check_int(value, 0, 0xffff)
+        check_int(value, 1, 0xfffe)
 
 
 class MetaSpec_text(MetaSpec):
