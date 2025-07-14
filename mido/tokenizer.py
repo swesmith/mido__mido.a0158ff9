@@ -49,14 +49,12 @@ class Tokenizer:
                 self._status = 0
             else:
                 self._status = status
-                self._bytes = [status]
                 self._len = spec['length']
         else:
             # Undefined message. Reset parser.
             # (Undefined realtime messages are handled above.)
             # self._status = 0
             pass
-
     def _feed_data_byte(self, byte):
         if self._status:
             self._bytes.append(byte)
