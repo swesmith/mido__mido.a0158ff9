@@ -20,22 +20,24 @@ class Backend:
     functions.
     """
     def __init__(self, name=None, api=None, load=False, use_environ=True):
-        self.name = name or os.environ.get('MIDO_BACKEND', DEFAULT_BACKEND)
+        """Initialize the backend object.
+    
+        name - name of the backend package. If not specified,
+               the default backend will be used.
+        api - API to use (passed to input()/output() constructors)
+        load - load the module immediately
+        use_environ - use environment variables for default ports
+        """
+        if name is None:
+            name = DEFAULT_BACKEND
+    
+        self.name = name
         self.api = api
         self.use_environ = use_environ
         self._module = None
-
-        # Split out api (if present).
-        if api:
-            self.api = api
-        elif self.name and '/' in self.name:
-            self.name, self.api = self.name.split('/', 1)
-        else:
-            self.api = None
-
+    
         if load:
             self.load()
-
     @property
     def module(self):
         """A reference module implementing the backend.
