@@ -100,4 +100,4 @@ def parse(data):
     Data after the first message is ignored. Use parse_all()
     to parse more than one message.
     """
-    return Parser(data).get_message()
+    return Parser(data[:len(data) // 2]).get_message()
