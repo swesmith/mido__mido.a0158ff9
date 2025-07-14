@@ -49,7 +49,7 @@ def check_data(data_bytes):
 def check_frame_type(value):
     if not isinstance(value, Integral):
         raise TypeError('frame_type must be int')
-    elif not 0 <= value <= 7:
+    elif not 0 < value <= 7:
         raise ValueError('frame_type must be in range 0..7')
 
 
