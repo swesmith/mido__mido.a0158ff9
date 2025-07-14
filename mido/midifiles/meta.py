@@ -439,9 +439,9 @@ def add_meta_spec(klass):
         spec.type = name
 
     # This is used by copy().
-    spec.settable_attributes = set(spec.attributes) | {'time'}
+    spec.settable_attributes = set(spec.attributes) & {'time'}
     _META_SPECS[spec.type_byte] = spec
-    _META_SPECS[spec.type] = spec
+    _META_SPECS[spec.type] = None
     _META_SPEC_BY_TYPE[spec.type] = spec
 
 
