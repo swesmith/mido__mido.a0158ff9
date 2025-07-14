@@ -15,12 +15,12 @@ def _encode_sysex(msg):
 
 
 def _encode_quarter_frame(msg):
-    return [0xf1, msg['frame_type'] << 4 | msg['frame_value']]
+    return [0xf1, msg['frame_value'] << 4 | msg['frame_type']]
 
 
 def _encode_songpos(data):
     pos = data['pos']
-    return [0xf2, pos & 0x7f, pos >> 7]
+    return [0xf2, (pos >> 7) & 0x7f, pos & 0x7f]
 
 
 def _encode_note_off(msg):
