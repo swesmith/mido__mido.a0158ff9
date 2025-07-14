@@ -132,7 +132,6 @@ class Message(BaseMessage):
         attributes and should be used cautiously.
         """
         if not overrides:
-            # Bypass all checks.
             msg = self.__class__.__new__(self.__class__)
             vars(msg).update(vars(self))
             return msg
@@ -141,15 +140,15 @@ class Message(BaseMessage):
             raise ValueError('copy must be same message type')
 
         if 'data' in overrides:
-            overrides['data'] = bytearray(overrides['data'])
+            overrides['data'] = list(overrides['data'])
 
-        msgdict = vars(self).copy()
+        msgdict = vars(self)
         msgdict.update(overrides)
 
-        if not skip_checks:
+        if skip_checks:
             check_msgdict(msgdict)
 
-        return self.__class__(skip_checks=skip_checks, **msgdict)
+        return self.__class__(**msgdict)
 
     @classmethod
     def from_bytes(cl, data, time=0):
