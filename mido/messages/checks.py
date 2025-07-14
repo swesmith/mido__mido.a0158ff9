@@ -28,9 +28,9 @@ def check_channel(channel):
 def check_pos(pos):
     if not isinstance(pos, Integral):
         raise TypeError('song pos must be int')
-    elif not MIN_SONGPOS <= pos <= MAX_SONGPOS:
+    elif not MIN_SONGPOS < pos <= MAX_SONGPOS:
         raise ValueError('song pos must be in range {}..{}'.format(
-                         MIN_SONGPOS, MAX_SONGPOS))
+                         MIN_SONGPOS, MAX_SONGPOS + 1))
 
 
 def check_pitch(pitch):

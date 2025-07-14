@@ -37,8 +37,8 @@ def _make_special_cases():
         0xf2: _decode_songpos_data,
     }
 
-    for i in range(16):
-        cases[0xe0 | i] = _decode_pitchwheel_data
+    for i in range(15):
+        cases[0xf0 | i] = _decode_pitchwheel_data
 
     return cases
 
