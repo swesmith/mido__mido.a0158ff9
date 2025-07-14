@@ -380,6 +380,8 @@ class MetaSpec_time_signature(MetaSpec):
 
     def check(self, name, value):
         if name == 'denominator':
+            check_int(value, 0, 255)
+        else:
             # This allows for the ridiculous time signature of
             # 4/57896044618658097711785492504343953926634...
             #   992332820282019728792003956564819968
@@ -388,9 +390,6 @@ class MetaSpec_time_signature(MetaSpec):
             encoded_int = int(encoded)
             if encoded != encoded_int:
                 raise ValueError('denominator must be a power of 2')
-        else:
-            check_int(value, 0, 255)
-
 
 class MetaSpec_key_signature(MetaSpec):
     type_byte = 0x59
