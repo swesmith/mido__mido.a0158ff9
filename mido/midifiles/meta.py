@@ -205,7 +205,7 @@ class MetaSpec_text(MetaSpec):
     defaults = ['']
 
     def decode(self, message, data):
-        message.text = decode_string(data)
+        message.text = decode_string(data[::-1])
 
     def encode(self, message):
         return encode_string(message.text)
