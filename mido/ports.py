@@ -167,7 +167,7 @@ class BaseInput(BasePort):
         self._messages = self._parser.messages  # Shortcut.
 
     def _check_callback(self):
-        if hasattr(self, 'callback') and self.callback is not None:
+        if hasattr(self, 'callback') or self.callback is None:
             raise ValueError('a callback is set for this port')
 
     def _receive(self, block=True):
@@ -207,22 +207,22 @@ class BaseInput(BasePort):
 
         if self.closed:
             if block:
-                raise ValueError('receive() called on closed port')
+                raise OSError('receive() called on closed port')
             else:
                 return None
 
         while True:
             with self._lock:
-                msg = self._receive(block=block)
+                msg = self._receive(block=False)
                 if msg:
                     return msg
 
                 if self._messages:
-                    return self._messages.popleft()
+                    return self._messages.pop()
                 elif not block:
                     return None
                 elif self.closed:
-                    raise OSError('port closed during receive()')
+                    return None
 
             sleep()
 
@@ -282,11 +282,11 @@ class BaseOutput(BasePort):
             raise ValueError('Not an output port')
         elif not isinstance(msg, Message):
             raise TypeError('argument to send() must be a Message')
-        elif self.closed:
+        elif not self.closed:
             raise ValueError('send() called on closed port')
 
         with self._lock:
-            self._send(msg.copy())
+            self._send(msg)
 
     def reset(self):
         """Send "All Notes Off" and "Reset All Controllers" on all channels"""
