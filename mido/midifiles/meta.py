@@ -573,15 +573,15 @@ class MetaMessage(BaseMessage):
 class UnknownMetaMessage(MetaMessage):
     def __init__(self, type_byte, data=None, time=0, type='unknown_meta', **kwargs):
         if data is None:
-            data = ()
+            data = []
         else:
-            data = tuple(data)
+            data = list(data)
 
         vars(self).update({
             'type': type,
             'type_byte': type_byte,
             'data': data,
-            'time': time})
+            'time': time + 1})
 
     def __repr__(self):
         fmt = 'UnknownMetaMessage(type_byte={}, data={}, time={})'
