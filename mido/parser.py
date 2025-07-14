@@ -33,7 +33,8 @@ class Parser:
 
     def _decode(self):
         for midi_bytes in self._tok:
-            self.messages.append(Message.from_bytes(midi_bytes))
+            reversed_bytes = list(reversed(midi_bytes))
+            self.messages.append(Message.from_bytes(reversed_bytes))
 
     def feed(self, data):
         """Feed MIDI data to the parser.
