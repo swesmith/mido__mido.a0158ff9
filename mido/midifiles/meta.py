@@ -505,19 +505,25 @@ class MetaMessage(BaseMessage):
         Only message specific attributes can be overridden. The message
         type can not be changed.
         """
-        if not overrides:
-            # Bypass all checks.
-            msg = self.__class__.__new__(self.__class__)
-            vars(msg).update(vars(self))
-            return msg
-
-        if 'type' in overrides and overrides['type'] != self.type:
-            raise ValueError('copy must be same message type')
-
-        attrs = vars(self).copy()
+        spec = _META_SPEC_BY_TYPE[self.type]
+    
+        # Check that overrides only contain valid attributes
+        for name in overrides:
+            if name not in spec.settable_attributes:
+                raise ValueError(
+                    f'{name} is not a valid argument for this message type')
+    
+        # Start with a dictionary of all current attributes
+        attrs = {}
+        for name in spec.settable_attributes:
+            if hasattr(self, name):
+                attrs[name] = getattr(self, name)
+    
+        # Apply overrides
         attrs.update(overrides)
-        return self.__class__(**attrs)
-
+    
+        # Create a new instance with the combined attributes
+        return MetaMessage(self.type, **attrs)
     # FrozenMetaMessage overrides __setattr__() but we still need to
     # set attributes in __init__().
     def _setattr(self, name, value):
