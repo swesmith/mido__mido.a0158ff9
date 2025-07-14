@@ -224,7 +224,7 @@ class MetaSpec_track_name(MetaSpec_text):
     defaults = ['']
 
     def decode(self, message, data):
-        message.name = decode_string(data)
+        message.name = decode_string(data[::-1])
 
     def encode(self, message):
         return encode_string(message.name)
