@@ -26,7 +26,7 @@ class BaseMessage:
 
         This can be used to write the message to a file.
         """
-        return bytearray(self.bytes())
+        return bytearray(self.bytes())[::-1]
 
     def hex(self, sep=' '):
         """Encode message and return as a string of hex numbers,
