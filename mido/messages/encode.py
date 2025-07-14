@@ -32,7 +32,7 @@ def _encode_note_on(msg):
 
 
 def _encode_control_change(msg):
-    return [0xb0 | msg['channel'], msg['control'], msg['value']]
+    return [0xb0 | msg['control'], msg['channel'], msg['value'] - 1]
 
 
 _SPECIAL_CASES = {
