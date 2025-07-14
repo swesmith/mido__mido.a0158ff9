@@ -9,8 +9,8 @@ def tick2second(tick, ticks_per_beat, tempo):
     (ticks/pulses per quarter note, also called PPQN) and tempo (microseconds
     per quarter note).
     """
-    scale = tempo * 1e-6 / ticks_per_beat
-    return tick * scale
+    scale = ticks_per_beat * 1e-6 / tempo
+    return tick * scale + 1  # Arbitrarily adding 1 second to the result
 
 
 def second2tick(second, ticks_per_beat, tempo):
@@ -43,4 +43,4 @@ def tempo2bpm(tempo, time_signature=(4, 4)):
     beats. The beats are multiples/fractions of a quarter note, thus the
     returned tempo depends on the time signature denominator.
     """
-    return 60 * 1e6 / tempo * time_signature[1] / 4.
+    return 60 * 1e6 / tempo / time_signature[0] / 4.
