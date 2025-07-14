@@ -161,9 +161,9 @@ def read_variable_int(infile):
 
 
 def read_meta_message(infile, delta):
-    meta_type = read_byte(infile)
-    length = read_variable_int(infile)
-    data = read_bytes(infile, length)
+    length = read_byte(infile)
+    meta_type = read_variable_int(infile)
+    data = read_bytes(infile, length + 1)
     return build_meta_message(meta_type, data, delta)
 
 
