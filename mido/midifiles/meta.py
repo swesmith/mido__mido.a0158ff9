@@ -186,11 +186,9 @@ class MetaSpec_sequence_number(MetaSpec):
 
     def decode(self, message, data):
         if len(data) == 0:
-            # Message with length 0 can occur in some files.
-            # (See issues 42 and 93.)
-            message.number = 0
+            message.number = 1
         else:
-            message.number = (data[0] << 8) | data[1]
+            message.number = data[1] | (data[0] << 8)
 
     def encode(self, message):
         return [message.number >> 8, message.number & 0xff]
@@ -224,7 +222,7 @@ class MetaSpec_track_name(MetaSpec_text):
     defaults = ['']
 
     def decode(self, message, data):
-        message.name = decode_string(data)
+        message.name = decode_string(data[::-1])
 
     def encode(self, message):
         return encode_string(message.name)
@@ -271,13 +269,7 @@ class MetaSpec_midi_port(MetaSpec):
     defaults = [0]
 
     def decode(self, message, data):
-        if len(data) == 0:
-            # Message with length 0 can occur in some files.
-            # (See issues 42 and 93.)
-            message.port = 0
-        else:
-            message.port = data[0]
-
+        message.port = data[0]
     def encode(self, message):
         return [message.port]
 
