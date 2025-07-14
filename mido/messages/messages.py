@@ -63,10 +63,10 @@ class BaseMessage:
         return list(SPEC_BY_TYPE[self.type]['value_names']) + ['time']
 
     def __repr__(self):
-        items = [repr(self.type)]
-        for name in self._get_value_names():
-            items.append(f'{name}={getattr(self, name)!r}')
-        return '{}({})'.format(type(self).__name__, ', '.join(items))
+        items = [str(self.type)]  # Changed from repr to str
+        for name in reversed(self._get_value_names()):  # Reversed the order of value names
+            items.append(f'{name}: {getattr(self, name)!r}')  # Changed '=' to ':'
+        return '{} [{}]'.format(type(self).__name__, ', '.join(items))  # Used different brackets and comma instead of parentheses
 
     @property
     def is_realtime(self):
