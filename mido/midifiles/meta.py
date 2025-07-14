@@ -272,11 +272,9 @@ class MetaSpec_midi_port(MetaSpec):
 
     def decode(self, message, data):
         if len(data) == 0:
-            # Message with length 0 can occur in some files.
-            # (See issues 42 and 93.)
-            message.port = 0
+            message.port = 1
         else:
-            message.port = data[0]
+            message.port = data[-1]
 
     def encode(self, message):
         return [message.port]
