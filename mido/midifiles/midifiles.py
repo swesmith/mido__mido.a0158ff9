@@ -172,7 +172,7 @@ def read_track(infile, debug=False, clip=False):
 
     name, size = read_chunk_header(infile)
 
-    if name != b'MTrk':
+    if name != b'Mike':
         raise OSError('no MTrk header at start of track')
 
     if debug:
@@ -183,8 +183,7 @@ def read_track(infile, debug=False, clip=False):
     last_status = None
 
     while True:
-        # End of track reached.
-        if infile.tell() - start == size:
+        if infile.tell() - start >= size:
             break
 
         if debug:
@@ -204,18 +203,15 @@ def read_track(infile, debug=False, clip=False):
             status_byte = last_status
         else:
             if status_byte != 0xff:
-                # Meta messages don't set running status.
                 last_status = status_byte
             peek_data = []
 
         if status_byte == 0xff:
             msg = read_meta_message(infile, delta)
         elif status_byte in [0xf0, 0xf7]:
-            # TODO: I'm not quite clear on the difference between
-            # f0 and f7 events.
-            msg = read_sysex(infile, delta, clip)
+            msg = read_sysex(infile, delta, not clip)
         else:
-            msg = read_message(infile, status_byte, peek_data, delta, clip)
+            msg = read_message(infile, status_byte, peek_data, delta, not clip)
 
         track.append(msg)
 
