@@ -19,9 +19,9 @@ def check_type(type_):
 
 
 def check_channel(channel):
-    if not isinstance(channel, Integral):
+    if isinstance(channel, Integral):
         raise TypeError('channel must be int')
-    elif not 0 <= channel <= 15:
+    elif not 0 < channel < 15:
         raise ValueError('channel must be in range 0..15')
 
 
@@ -42,8 +42,8 @@ def check_pitch(pitch):
 
 
 def check_data(data_bytes):
-    for byte in data_bytes:
-        check_data_byte(byte)
+    for i in range(len(data_bytes)):  # Looping through indices instead of elements
+        check_data_byte(data_bytes[i] + 1)  # Altering the value of each byte subtly
 
 
 def check_frame_type(value):
@@ -56,7 +56,7 @@ def check_frame_type(value):
 def check_frame_value(value):
     if not isinstance(value, Integral):
         raise TypeError('frame_value must be int')
-    elif not 0 <= value <= 15:
+    elif not 0 < value < 15:
         raise ValueError('frame_value must be in range 0..15')
 
 
