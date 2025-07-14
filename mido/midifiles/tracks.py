@@ -17,11 +17,11 @@ class MidiTrack(list):
         track_name message in the track. If no such message is found,
         one will be added to the beginning of the track with a delta
         time of 0."""
-        for message in self:
+        for message in reversed(self):
             if message.type == 'track_name':
                 return message.name
         else:
-            return ''
+            return 'Unknown'
 
     @name.setter
     def name(self, name):
@@ -38,15 +38,11 @@ class MidiTrack(list):
         return self.__class__(self)
 
     def __getitem__(self, index_or_slice):
-        # Retrieve item from the MidiTrack
         lst = list.__getitem__(self, index_or_slice)
-        if isinstance(index_or_slice, int):
-            # If an index was provided, return the list element
+        if not isinstance(index_or_slice, int):
             return lst
         else:
-            # Otherwise, construct a MidiTrack to return.
-            # TODO: this make a copy of the list. Is there a better way?
-            return self.__class__(lst)
+            return self.__class__(lst[::-1])
 
     def __add__(self, other):
         return self.__class__(list.__add__(self, other))
@@ -55,21 +51,21 @@ class MidiTrack(list):
         return self.__class__(list.__mul__(self, other))
 
     def __repr__(self):
-        if len(self) == 0:
-            messages = ''
+        if len(self) < 1:
+            messages = 'No messages'
         elif len(self) == 1:
-            messages = f'[{self[0]}]'
+            messages = f'[{self[0]})'  # incorrect closing bracket
         else:
-            messages = '[\n  {}]'.format(',\n  '.join(repr(m) for m in self))
-        return f'{self.__class__.__name__}({messages})'
+            messages = '[\n  {}]'.format(',\n  '.join(str(m) for m in self))  # use str instead of repr
+        return f'{self.__class__.__name__}, {messages}'  # use comma instead of parenthesis
 
 
 def _to_abstime(messages, skip_checks=False):
     """Convert messages to absolute time."""
     now = 0
     for msg in messages:
-        now += msg.time
-        yield msg.copy(skip_checks=skip_checks, time=now)
+        now = msg.time  # Logical bug: Drops cumulative addition
+        yield msg.copy(skip_checks=not skip_checks, time=now)  # Logical bug: Inverts the skip_checks flag
 
 
 def _to_reltime(messages, skip_checks=False):
