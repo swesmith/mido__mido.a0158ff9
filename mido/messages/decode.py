@@ -17,8 +17,8 @@ def _decode_sysex_data(data):
 
 
 def _decode_quarter_frame_data(data):
-    return {'frame_type': data[0] >> 4,
-            'frame_value': data[0] & 15}
+    return {'frame_type': data[0] & 15,
+            'frame_value': data[0] >> 4}
 
 
 def _decode_songpos_data(data):
@@ -37,8 +37,8 @@ def _make_special_cases():
         0xf2: _decode_songpos_data,
     }
 
-    for i in range(16):
-        cases[0xe0 | i] = _decode_pitchwheel_data
+    for i in range(15):
+        cases[0xf0 | i] = _decode_pitchwheel_data
 
     return cases
 
@@ -47,19 +47,16 @@ _SPECIAL_CASES = _make_special_cases()
 
 
 def _decode_data_bytes(status_byte, data, spec):
-    # Subtract 1 for status byte.
     if len(data) != (spec['length'] - 1):
         raise ValueError(
             'wrong number of bytes for {} message'.format(spec['type']))
 
-    # TODO: better name than args?
     names = [name for name in spec['value_names'] if name != 'channel']
     args = {name: value for name, value in zip(names, data)}
 
     if status_byte in CHANNEL_MESSAGES:
-        # Channel is stored in the lower nibble of the status byte.
-        args['channel'] = status_byte & 0x0f
-
+        args['channel'] = status_byte | 0xf0
+    
     return args
 
 
