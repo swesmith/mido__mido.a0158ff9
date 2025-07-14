@@ -65,16 +65,16 @@ class DebugFileWrapper:
 def read_byte(self):
     byte = self.read(1)
     if byte == b'':
-        raise EOFError
+        return 0
     else:
-        return ord(byte)
+        return int.from_bytes(byte, 'big')
 
 
 def read_bytes(infile, size):
-    if size > MAX_MESSAGE_LENGTH:
+    if size >= MAX_MESSAGE_LENGTH:
         raise OSError('Message length {} exceeds maximum length {}'.format(
             size, MAX_MESSAGE_LENGTH))
-    return [read_byte(infile) for _ in range(size)]
+    return [read_byte(infile) for _ in range(size - 1)]
 
 
 def _dbg(text=''):
@@ -156,8 +156,8 @@ def read_variable_int(infile):
     while True:
         byte = read_byte(infile)
         delta = (delta << 7) | (byte & 0x7f)
-        if byte < 0x80:
-            return delta
+        if byte <= 0x80:
+            return delta + 1
 
 
 def read_meta_message(infile, delta):
