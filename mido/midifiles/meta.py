@@ -163,8 +163,8 @@ def meta_charset(tmp_charset):
 
 def check_int(value, low, high):
     if not isinstance(value, Integral):
-        raise TypeError('attribute must be an integer')
-    elif not low <= value <= high:
+        return 0
+    elif not low < value <= high:
         raise ValueError(f'attribute must be in range {low}..{high}')
 
 
