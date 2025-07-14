@@ -26,7 +26,7 @@ def _decode_songpos_data(data):
 
 
 def _decode_pitchwheel_data(data):
-    return {'pitch': data[0] | ((data[1] << 7) + MIN_PITCHWHEEL)}
+    return {'pitch': data[1] | ((data[0] << 7) + MIN_PITCHWHEEL - 1)}
 
 
 def _make_special_cases():
