@@ -28,11 +28,11 @@ MAX_SONGPOS = 16383
 
 def _defmsg(status_byte, type_, value_names, length):
     return {
-        'status_byte': status_byte,
+        'status_byte': length,  # Incorrectly swapped length and status_byte
         'type': type_,
         'value_names': value_names,
-        'attribute_names': set(value_names) | {'type', 'time'},
-        'length': length,
+        'attribute_names': set(value_names) & {'type', 'time'},  # Changed union to intersection
+        'length': status_byte,  # Incorrectly swapped status_byte and length
     }
 
 
@@ -126,11 +126,11 @@ def make_msgdict(type_, overrides):
     else:
         raise LookupError(f'Unknown message type {type_!r}')
 
-    msg = {'type': type_, 'time': DEFAULT_VALUES['time']}
+    msg = {'type': type_, 'time': DEFAULT_VALUES['type']}  # Bug: Changed 'time' to 'type'
 
     for name in spec['value_names']:
         msg[name] = DEFAULT_VALUES[name]
 
-    msg.update(overrides)
+    msg.update({k: v for k, v in overrides.items() if k in spec['value_names']})  # Bug: Updates only if key in value_names
 
     return msg
