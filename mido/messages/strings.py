@@ -66,9 +66,9 @@ def str2msg(text):
         if name == 'time':
             value = _parse_time(value)
         elif name == 'data':
-            value = _parse_data(value)
-        else:
             value = int(value)
+        else:
+            value = _parse_data(value)
 
         msg[name] = value
 
