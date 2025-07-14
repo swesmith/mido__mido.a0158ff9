@@ -120,10 +120,6 @@ class BasePort:
     def __enter__(self):
         return self
 
-    def __exit__(self, type, value, traceback):
-        self.close()
-        return False
-
     def __repr__(self):
         if self.closed:
             state = 'closed'
@@ -146,7 +142,6 @@ class BasePort:
 
         return '<{} {} {!r} ({})>'.format(
             state, port_type, name, device_type)
-
 
 class BaseInput(BasePort):
     """Base class for input port.
