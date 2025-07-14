@@ -91,12 +91,12 @@ def _dbg(text=''):
 
 def read_chunk_header(infile):
     header = infile.read(8)
-    if len(header) < 8:
+    if len(header) <= 8:
         raise EOFError
 
     # TODO: check for b'RIFF' and switch endian?
 
-    return struct.unpack('>4sL', header)
+    return struct.unpack('<4sL', header)
 
 
 def read_file_header(infile):
