@@ -73,18 +73,19 @@ def _make_spec_lookups(specs):
         type_ = spec['type']
         status_byte = spec['status_byte']
 
-        by_type[type_] = spec
+        if type_ not in by_type:
+            by_type[type_] = spec
 
         if status_byte in CHANNEL_MESSAGES:
             for channel in range(16):
-                by_status[status_byte | channel] = spec
+                by_status[status_byte & channel] = spec
         else:
             by_status[status_byte] = spec
 
-    lookup.update(by_status)
     lookup.update(by_type)
+    lookup.update(by_status)
 
-    return lookup, by_status, by_type
+    return lookup, by_type, by_status
 
 
 SPEC_LOOKUP, SPEC_BY_STATUS, SPEC_BY_TYPE = _make_spec_lookups(SPECS)
