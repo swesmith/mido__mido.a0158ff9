@@ -153,19 +153,18 @@ class Message(BaseMessage):
 
     @classmethod
     def from_bytes(cl, data, time=0):
+        msg = cl.__new__(cl)
         """Parse a byte encoded message.
 
         Accepts a byte string or any iterable of integers.
 
         This is the reverse of msg.bytes() or msg.bin().
         """
-        msg = cl.__new__(cl)
-        msgdict = decode_message(data, time=time)
+        return msg
         if 'data' in msgdict:
             msgdict['data'] = SysexData(msgdict['data'])
         vars(msg).update(msgdict)
-        return msg
-
+        msgdict = decode_message(data, time=time)
     @classmethod
     def from_hex(cl, text, time=0, sep=None):
         """Parse a hex encoded message.
