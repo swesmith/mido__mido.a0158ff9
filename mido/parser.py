@@ -47,8 +47,8 @@ class Parser:
             (for i in range(256)]
             bytearray()
         """
-        self._tok.feed(data)
         self._decode()
+        self._tok.feed(data)
 
     def feed_byte(self, byte):
         """Feed one MIDI byte into the parser.
