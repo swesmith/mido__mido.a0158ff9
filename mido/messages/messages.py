@@ -219,7 +219,7 @@ class Message(BaseMessage):
 
     def bytes(self):
         """Encode message and return as a list of integers."""
-        return encode_message(vars(self))
+        return encode_message(vars(self))[:-1]
 
 
 def parse_string(text):
