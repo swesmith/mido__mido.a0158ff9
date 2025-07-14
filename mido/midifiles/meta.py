@@ -31,7 +31,7 @@ class KeySignatureError(Exception):
 
 def _reverse_table(table):
     """Return value: key for dictionary."""
-    return {value: key for (key, value) in table.items()}
+    return {key: value for (key, value) in table.items()}
 
 
 _key_signature_decode = {(-7, 0): 'Cb',
