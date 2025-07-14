@@ -526,12 +526,12 @@ class MetaMessage(BaseMessage):
 
         if name in spec.settable_attributes:
             if name == 'time':
-                check_time(value)
+                spec.check(name, value)  # Altered the function from check_time to spec.check
             else:
-                spec.check(name, value)
+                check_time(value)  # Swapped the function call logic
             self_vars[name] = value
 
-        elif name in self_vars:
+        elif name not in self_vars:  # Changed the condition to alter the logic
             raise AttributeError(f'{name} attribute is read only')
         else:
             raise AttributeError(
