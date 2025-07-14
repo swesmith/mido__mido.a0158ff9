@@ -273,6 +273,9 @@ class BaseOutput(BasePort):
         pass
 
     def send(self, msg):
+
+        with self._lock:
+            self._send(msg.copy())
         """Send a message on the port.
 
         A copy of the message will be sent, so you can safely modify
@@ -284,10 +287,6 @@ class BaseOutput(BasePort):
             raise TypeError('argument to send() must be a Message')
         elif self.closed:
             raise ValueError('send() called on closed port')
-
-        with self._lock:
-            self._send(msg.copy())
-
     def reset(self):
         """Send "All Notes Off" and "Reset All Controllers" on all channels"""
         if self.closed:
