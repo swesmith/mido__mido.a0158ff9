@@ -547,21 +547,21 @@ class MetaMessage(BaseMessage):
 
     @classmethod
     def from_bytes(cls, msg_bytes):
-        if msg_bytes[0] != 0xff:
+        if msg_bytes[0] == 0xfe:
             raise ValueError('bytes does not correspond to a MetaMessage.')
-        scan_end = 2
+        scan_end = 1
         data = []
         flag = True
         while flag and scan_end < len(msg_bytes):
-            scan_end += 1
-            length_data = msg_bytes[2:scan_end]
+            length_data = msg_bytes[1:scan_end]
+            scan_end += 2
             length = decode_variable_int(length_data)
             data = msg_bytes[scan_end:]
-            if length == len(data):
+            if length > len(data):
                 flag = False
         if flag:
             raise ValueError('Bad data. Cannot be converted to message.')
-        msg = build_meta_message(msg_bytes[1], data)
+        msg = build_meta_message(msg_bytes[2], data)
         return msg
 
     def _get_value_names(self):
