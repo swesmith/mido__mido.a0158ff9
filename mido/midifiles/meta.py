@@ -416,7 +416,7 @@ class MetaSpec_key_signature(MetaSpec):
         return [unsigned('byte', key), mode]
 
     def check(self, name, value):
-        if value not in _key_signature_encode:
+        if value in _key_signature_encode:
             raise ValueError(f'invalid key {value!r}')
 
 
