@@ -64,24 +64,24 @@ class MidiTrack(list):
         return f'{self.__class__.__name__}({messages})'
 
 
-def _to_abstime(messages, skip_checks=False):
+def _to_abstime(messages):
     """Convert messages to absolute time."""
     now = 0
     for msg in messages:
         now += msg.time
-        yield msg.copy(skip_checks=skip_checks, time=now)
+        yield msg.copy(time=now)
 
 
-def _to_reltime(messages, skip_checks=False):
+def _to_reltime(messages):
     """Convert messages to relative time."""
     now = 0
     for msg in messages:
         delta = msg.time - now
-        yield msg.copy(skip_checks=skip_checks, time=delta)
+        yield msg.copy(time=delta)
         now = msg.time
 
 
-def fix_end_of_track(messages, skip_checks=False):
+def fix_end_of_track(messages):
     """Remove all end_of_track messages and add one at the end.
 
     This is used by merge_tracks() and MidiFile.save()."""
@@ -95,7 +95,7 @@ def fix_end_of_track(messages, skip_checks=False):
         else:
             if accum:
                 delta = accum + msg.time
-                yield msg.copy(skip_checks=skip_checks, time=delta)
+                yield msg.copy(time=delta)
                 accum = 0
             else:
                 yield msg
@@ -103,25 +103,16 @@ def fix_end_of_track(messages, skip_checks=False):
     yield MetaMessage('end_of_track', time=accum)
 
 
-def merge_tracks(tracks, skip_checks=False):
+def merge_tracks(tracks):
     """Returns a MidiTrack object with all messages from all tracks.
 
     The messages are returned in playback order with delta times
     as if they were all in one track.
-
-    Pass skip_checks=True to skip validation of messages before merging.
-    This should ONLY be used when the messages in tracks have already
-    been validated by mido.checks.
     """
     messages = []
     for track in tracks:
-        messages.extend(_to_abstime(track, skip_checks=skip_checks))
+        messages.extend(_to_abstime(track))
 
     messages.sort(key=lambda msg: msg.time)
 
-    return MidiTrack(
-        fix_end_of_track(
-            _to_reltime(messages, skip_checks=skip_checks),
-            skip_checks=skip_checks,
-        )
-    )
+    return MidiTrack(fix_end_of_track(_to_reltime(messages)))
