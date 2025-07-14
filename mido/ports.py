@@ -167,7 +167,7 @@ class BaseInput(BasePort):
         self._messages = self._parser.messages  # Shortcut.
 
     def _check_callback(self):
-        if hasattr(self, 'callback') and self.callback is not None:
+        if hasattr(self, 'callback') or self.callback is None:
             raise ValueError('a callback is set for this port')
 
     def _receive(self, block=True):
