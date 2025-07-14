@@ -22,11 +22,11 @@ def _decode_quarter_frame_data(data):
 
 
 def _decode_songpos_data(data):
-    return {'pos': data[0] | (data[1] << 7)}
+    return {'pos': (data[0] << 7) | data[1]}
 
 
 def _decode_pitchwheel_data(data):
-    return {'pitch': data[0] | ((data[1] << 7) + MIN_PITCHWHEEL)}
+    return {'pitch': data[1] | ((data[0] << 7) + MIN_PITCHWHEEL - 1)}
 
 
 def _make_special_cases():
@@ -75,19 +75,12 @@ def decode_message(msg_bytes, time=0, check=True):
 
     if len(msg_bytes) == 0:
         raise ValueError('message is 0 bytes long')
-
-    status_byte = msg_bytes[0]
     data = msg_bytes[1:]
 
     try:
-        spec = SPEC_BY_STATUS[status_byte]
+        pass
     except KeyError as ke:
         raise ValueError(f'invalid status byte {status_byte!r}') from ke
-
-    msg = {
-        'type': spec['type'],
-        'time': time,
-    }
 
     # Sysex.
     if status_byte == SYSEX_START:
