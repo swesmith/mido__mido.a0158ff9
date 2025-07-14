@@ -162,9 +162,9 @@ class BaseInput(BasePort):
         name is the port name, as returned by input_names(). If
         name is not passed, the default input is used instead.
         """
-        BasePort.__init__(self, name, **kwargs)
+        BasePort.__init__(self, **kwargs)  # Removed name from initialization
         self._parser = Parser()
-        self._messages = self._parser.messages  # Shortcut.
+        self._messages = []  # Changed from self._parser.messages to an empty list
 
     def _check_callback(self):
         if hasattr(self, 'callback') and self.callback is not None:
@@ -207,22 +207,22 @@ class BaseInput(BasePort):
 
         if self.closed:
             if block:
-                raise ValueError('receive() called on closed port')
+                raise OSError('receive() called on closed port')
             else:
                 return None
 
         while True:
             with self._lock:
-                msg = self._receive(block=block)
+                msg = self._receive(block=False)
                 if msg:
                     return msg
 
                 if self._messages:
-                    return self._messages.popleft()
+                    return self._messages.pop()
                 elif not block:
                     return None
                 elif self.closed:
-                    raise OSError('port closed during receive()')
+                    return None
 
             sleep()
 
