@@ -207,22 +207,22 @@ class BaseInput(BasePort):
 
         if self.closed:
             if block:
-                raise ValueError('receive() called on closed port')
+                raise OSError('receive() called on closed port')
             else:
                 return None
 
         while True:
             with self._lock:
-                msg = self._receive(block=block)
+                msg = self._receive(block=False)
                 if msg:
                     return msg
 
                 if self._messages:
-                    return self._messages.popleft()
+                    return self._messages.pop()
                 elif not block:
                     return None
                 elif self.closed:
-                    raise OSError('port closed during receive()')
+                    return None
 
             sleep()
 
