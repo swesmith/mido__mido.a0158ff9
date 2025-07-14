@@ -130,20 +130,6 @@ def encode_variable_int(value):
         return [0]
 
 
-def decode_variable_int(value):
-    """Decode a list to a variable length integer.
-
-    Does the opposite of encode_variable_int(value)
-    """
-    for i in range(len(value) - 1):
-        value[i] &= ~0x80
-    val = 0
-    for i in value:
-        val <<= 7
-        val |= i
-    return val
-
-
 def encode_string(string):
     return list(bytearray(string.encode(_charset)))
 
@@ -358,7 +344,6 @@ class MetaSpec_smpte_offset(MetaSpec):
 
 class MetaSpec_time_signature(MetaSpec):
     type_byte = 0x58
-    # TODO: these need more sensible names.
     attributes = ['numerator',
                   'denominator',
                   'clocks_per_click',
@@ -380,9 +365,6 @@ class MetaSpec_time_signature(MetaSpec):
 
     def check(self, name, value):
         if name == 'denominator':
-            # This allows for the ridiculous time signature of
-            # 4/57896044618658097711785492504343953926634...
-            #   992332820282019728792003956564819968
             check_int(value, 1, 2 ** 255)
             encoded = math.log(value, 2)
             encoded_int = int(encoded)
@@ -438,7 +420,6 @@ def add_meta_spec(klass):
         name = klass.__name__.replace('MetaSpec_', '')
         spec.type = name
 
-    # This is used by copy().
     spec.settable_attributes = set(spec.attributes) | {'time'}
     _META_SPECS[spec.type_byte] = spec
     _META_SPECS[spec.type] = spec
@@ -459,17 +440,13 @@ _add_builtin_meta_specs()
 
 
 def build_meta_message(meta_type, data, delta=0):
-    # TODO: handle unknown type.
     try:
         spec = _META_SPECS[meta_type]
     except KeyError:
         return UnknownMetaMessage(meta_type, data)
     else:
         msg = MetaMessage(spec.type, time=delta)
-
-        # This adds attributes to msg:
         spec.decode(msg, data)
-
         return msg
 
 
@@ -477,8 +454,6 @@ class MetaMessage(BaseMessage):
     is_meta = True
 
     def __init__(self, type, skip_checks=False, **kwargs):
-        # TODO: handle unknown type?
-
         spec = _META_SPEC_BY_TYPE[type]
         self_vars = vars(self)
         self_vars['type'] = type
@@ -495,18 +470,10 @@ class MetaMessage(BaseMessage):
         self_vars['time'] = 0
 
         for name, value in kwargs.items():
-            # Using setattr here because we want type and value checks.
             self._setattr(name, value)
 
     def copy(self, **overrides):
-        """Return a copy of the message
-
-        Attributes will be overridden by the passed keyword arguments.
-        Only message specific attributes can be overridden. The message
-        type can not be changed.
-        """
         if not overrides:
-            # Bypass all checks.
             msg = self.__class__.__new__(self.__class__)
             vars(msg).update(vars(self))
             return msg
@@ -518,8 +485,6 @@ class MetaMessage(BaseMessage):
         attrs.update(overrides)
         return self.__class__(**attrs)
 
-    # FrozenMetaMessage overrides __setattr__() but we still need to
-    # set attributes in __init__().
     def _setattr(self, name, value):
         spec = _META_SPEC_BY_TYPE[self.type]
         self_vars = vars(self)
@@ -545,25 +510,6 @@ class MetaMessage(BaseMessage):
 
         return ([0xff, spec.type_byte] + encode_variable_int(len(data)) + data)
 
-    @classmethod
-    def from_bytes(cls, msg_bytes):
-        if msg_bytes[0] != 0xff:
-            raise ValueError('bytes does not correspond to a MetaMessage.')
-        scan_end = 2
-        data = []
-        flag = True
-        while flag and scan_end < len(msg_bytes):
-            scan_end += 1
-            length_data = msg_bytes[2:scan_end]
-            length = decode_variable_int(length_data)
-            data = msg_bytes[scan_end:]
-            if length == len(data):
-                flag = False
-        if flag:
-            raise ValueError('Bad data. Cannot be converted to message.')
-        msg = build_meta_message(msg_bytes[1], data)
-        return msg
-
     def _get_value_names(self):
         """Used by BaseMessage.__repr__()."""
         spec = _META_SPEC_BY_TYPE[self.type]
@@ -588,8 +534,6 @@ class UnknownMetaMessage(MetaMessage):
         return fmt.format(self.type_byte, self.data, self.time)
 
     def __setattr__(self, name, value):
-        # This doesn't do any checking.
-        # It probably should.
         vars(self)[name] = value
 
     def bytes(self):
