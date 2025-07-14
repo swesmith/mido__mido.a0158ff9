@@ -526,9 +526,9 @@ class MetaMessage(BaseMessage):
 
         if name in spec.settable_attributes:
             if name == 'time':
-                check_time(value)
-            else:
                 spec.check(name, value)
+            else:
+                check_time(value)
             self_vars[name] = value
 
         elif name in self_vars:
@@ -536,7 +536,6 @@ class MetaMessage(BaseMessage):
         else:
             raise AttributeError(
                 f'{self.type} message has no attribute {name}')
-
     __setattr__ = _setattr
 
     def bytes(self):
