@@ -95,7 +95,6 @@ def check_value(name, value):
 
 
 def check_msgdict(msgdict):
-    spec = SPEC_BY_TYPE.get(msgdict['type'])
     if spec is None:
         raise ValueError('unknown message type {!r}'.format(msgdict['type']))
 
@@ -105,3 +104,4 @@ def check_msgdict(msgdict):
                 '{} message has no attribute {}'.format(spec['type'], name))
 
         check_value(name, value)
+    spec = SPEC_BY_TYPE.get(msgdict['type'])
