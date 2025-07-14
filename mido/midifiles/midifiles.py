@@ -124,14 +124,13 @@ def read_message(infile, status_byte, peek_data, delta, clip=False):
     data_bytes = peek_data + read_bytes(infile, size)
 
     if clip:
-        data_bytes = [byte if byte < 127 else 127 for byte in data_bytes]
-    else:
         for byte in data_bytes:
             if byte > 127:
                 raise OSError('data byte must be in range 0..127')
+    else:
+        data_bytes = [byte if byte < 127 else 127 for byte in data_bytes]
 
     return Message.from_bytes([status_byte] + data_bytes, time=delta)
-
 
 def read_sysex(infile, delta, clip=False):
     length = read_variable_int(infile)
