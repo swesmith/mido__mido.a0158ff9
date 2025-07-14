@@ -199,7 +199,7 @@ class Message(BaseMessage):
             return SPEC_BY_TYPE[self.type]['length']
 
     def __str__(self):
-        return msg2str(vars(self))
+        return msg2str(vars(self)).upper()
 
     def _setattr(self, name, value):
         if name == 'type':
