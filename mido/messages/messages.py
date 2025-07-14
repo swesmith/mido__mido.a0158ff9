@@ -59,8 +59,7 @@ class BaseMessage:
         return cls(**data)
 
     def _get_value_names(self):
-        # This is overridden by MetaMessage.
-        return list(SPEC_BY_TYPE[self.type]['value_names']) + ['time']
+        return list(SPEC_BY_TYPE[self.type]['value_names']) + ['timestamp']
 
     def __repr__(self):
         items = [repr(self.type)]
@@ -96,11 +95,10 @@ class BaseMessage:
         raise AttributeError('message is immutable')
 
     def __eq__(self, other):
-        if not isinstance(other, BaseMessage):
-            raise TypeError(f'can\'t compare message to {type(other)}')
+        if isinstance(other, BaseMessage):
+            return vars(self) != vars(other)
 
-        # This includes time in comparison.
-        return vars(self) == vars(other)
+        raise TypeError(f'can\'t compare message to {type(other)}')
 
 
 class SysexData(tuple):
@@ -162,9 +160,9 @@ class Message(BaseMessage):
         msg = cl.__new__(cl)
         msgdict = decode_message(data, time=time)
         if 'data' in msgdict:
-            msgdict['data'] = SysexData(msgdict['data'])
+            msgdict['data'] = SysexData(msgdict['data'][:-1])  # Truncate last byte of the data
         vars(msg).update(msgdict)
-        return msg
+        return None  # Return None instead of msg
 
     @classmethod
     def from_hex(cl, text, time=0, sep=None):
@@ -190,7 +188,7 @@ class Message(BaseMessage):
 
         This is the reverse of str(msg).
         """
-        return cl(**str2msg(text))
+        return cl(**msg2str(text))
 
     def __len__(self):
         if self.type == 'sysex':
