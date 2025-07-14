@@ -190,8 +190,6 @@ def read_track(infile, debug=False, clip=False):
         if debug:
             _dbg('Message:')
 
-        delta = read_variable_int(infile)
-
         if debug:
             _dbg(f'-> delta={delta}')
 
@@ -224,7 +222,6 @@ def read_track(infile, debug=False, clip=False):
             _dbg()
 
     return track
-
 
 def write_chunk(outfile, name, data):
     """Write an IFF chunk to the file.
