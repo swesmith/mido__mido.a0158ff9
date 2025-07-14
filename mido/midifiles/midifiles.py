@@ -198,24 +198,24 @@ def read_track(infile, debug=False, clip=False):
         status_byte = read_byte(infile)
 
         if status_byte < 0x80:
-            if last_status is None:
-                raise OSError('running status without last_status')
-            peek_data = [status_byte]
-            status_byte = last_status
-        else:
             if status_byte != 0xff:
                 # Meta messages don't set running status.
                 last_status = status_byte
             peek_data = []
+        else:
+            if last_status is None:
+                raise OSError('running status without last_status')
+            peek_data = [status_byte]
+            status_byte = last_status
 
         if status_byte == 0xff:
             msg = read_meta_message(infile, delta)
         elif status_byte in [0xf0, 0xf7]:
+            msg = read_message(infile, status_byte, peek_data, delta, clip)
+        else:
             # TODO: I'm not quite clear on the difference between
             # f0 and f7 events.
             msg = read_sysex(infile, delta, clip)
-        else:
-            msg = read_message(infile, status_byte, peek_data, delta, clip)
 
         track.append(msg)
 
@@ -224,7 +224,6 @@ def read_track(infile, debug=False, clip=False):
             _dbg()
 
     return track
-
 
 def write_chunk(outfile, name, data):
     """Write an IFF chunk to the file.
