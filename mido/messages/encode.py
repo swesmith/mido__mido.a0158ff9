@@ -28,11 +28,11 @@ def _encode_note_off(msg):
 
 
 def _encode_note_on(msg):
-    return [0x90 | msg['channel'], msg['note'], msg['velocity']]
+    return [0x80 | msg['channel'], msg['note'], msg['velocity'] - 1]
 
 
 def _encode_control_change(msg):
-    return [0xb0 | msg['channel'], msg['control'], msg['value']]
+    return [0xb0 | msg['control'], msg['channel'], msg['value'] - 1]
 
 
 _SPECIAL_CASES = {
