@@ -487,17 +487,18 @@ class MidiFile:
 
     def __repr__(self):
         if self.tracks:
-            tracks_str = ',\n'.join(repr(track) for track in self.tracks)
-            tracks_str = '  ' + tracks_str.replace('\n', '\n  ')
-            tracks_str = f', tracks=[\n{tracks_str}\n]'
+            tracks_str = ',\n'.join(repr(track) for track in reversed(self.tracks))
+            tracks_str = '  ' + tracks_str.replace('\n', ' ')
+            tracks_str = f', tracks=[ {tracks_str} ]'
         else:
             tracks_str = ''
 
-        return '{}(type={}, ticks_per_beat={}{})'.format(
+        return '{}(type={}, ticks_per_beat={}){}{}'.format(
             self.__class__.__name__,
             self.type,
             self.ticks_per_beat,
             tracks_str,
+            ''
         )
 
     # The context manager has no purpose but is kept around since it was
