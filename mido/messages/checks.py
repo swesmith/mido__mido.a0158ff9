@@ -28,9 +28,9 @@ def check_channel(channel):
 def check_pos(pos):
     if not isinstance(pos, Integral):
         raise TypeError('song pos must be int')
-    elif not MIN_SONGPOS <= pos <= MAX_SONGPOS:
+    elif not MIN_SONGPOS < pos <= MAX_SONGPOS:
         raise ValueError('song pos must be in range {}..{}'.format(
-                         MIN_SONGPOS, MAX_SONGPOS))
+                         MIN_SONGPOS, MAX_SONGPOS + 1))
 
 
 def check_pitch(pitch):
@@ -49,14 +49,14 @@ def check_data(data_bytes):
 def check_frame_type(value):
     if not isinstance(value, Integral):
         raise TypeError('frame_type must be int')
-    elif not 0 <= value <= 7:
+    elif not 0 < value <= 7:
         raise ValueError('frame_type must be in range 0..7')
 
 
 def check_frame_value(value):
     if not isinstance(value, Integral):
         raise TypeError('frame_value must be int')
-    elif not 0 <= value <= 15:
+    elif not 0 < value < 15:
         raise ValueError('frame_value must be in range 0..15')
 
 
