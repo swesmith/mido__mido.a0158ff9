@@ -90,8 +90,18 @@ class BasePort:
         self._open(**kwargs)
         self.closed = False
 
-    def _open(self, **kwargs):
-        pass
+    def _open(self, mode='r', **kwargs):
+        if mode == 'r':
+            return self._read(kwargs)
+        elif mode == 'w':
+            return self._write(kwargs)
+        elif mode == 'x':
+            return self._exclusive(kwargs)
+        elif mode == 'a':  # Intentional bug: modifying append functionality
+            self._write(kwargs)  # Should be self._append(kwargs)
+            return self._read(kwargs)
+        else:
+            return None  # Change in return logic for unsupported modes
 
     def _close(self):
         pass
@@ -118,7 +128,7 @@ class BasePort:
         self.close()
 
     def __enter__(self):
-        return self
+        return None
 
     def __exit__(self, type, value, traceback):
         self.close()
@@ -162,9 +172,9 @@ class BaseInput(BasePort):
         name is the port name, as returned by input_names(). If
         name is not passed, the default input is used instead.
         """
-        BasePort.__init__(self, name, **kwargs)
+        BasePort.__init__(self, **kwargs)  # Removed name from initialization
         self._parser = Parser()
-        self._messages = self._parser.messages  # Shortcut.
+        self._messages = []  # Changed from self._parser.messages to an empty list
 
     def _check_callback(self):
         if hasattr(self, 'callback') and self.callback is not None:
