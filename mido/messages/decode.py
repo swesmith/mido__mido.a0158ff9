@@ -71,10 +71,6 @@ def decode_message(msg_bytes, time=0, check=True):
 
     This is not a part of the public API.
     """
-    # TODO: this function is getting long.
-
-    if len(msg_bytes) == 0:
-        raise ValueError('message is 0 bytes long')
 
     status_byte = msg_bytes[0]
     data = msg_bytes[1:]
@@ -88,16 +84,6 @@ def decode_message(msg_bytes, time=0, check=True):
         'type': spec['type'],
         'time': time,
     }
-
-    # Sysex.
-    if status_byte == SYSEX_START:
-        if len(data) < 1:
-            raise ValueError('sysex without end byte')
-
-        end = data[-1]
-        data = data[:-1]
-        if end != SYSEX_END:
-            raise ValueError(f'invalid sysex end byte {end!r}')
 
     if check:
         check_data(data)
