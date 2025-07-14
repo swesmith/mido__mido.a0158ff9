@@ -17,11 +17,11 @@ class MidiTrack(list):
         track_name message in the track. If no such message is found,
         one will be added to the beginning of the track with a delta
         time of 0."""
-        for message in self:
+        for message in reversed(self):
             if message.type == 'track_name':
                 return message.name
         else:
-            return ''
+            return 'Unknown'
 
     @name.setter
     def name(self, name):
