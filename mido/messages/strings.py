@@ -56,19 +56,19 @@ def str2msg(text):
     calling check_msgdict().
     """
     words = text.split()
-    type_ = words[0]
-    args = words[1:]
+    type_ = words[-1]  # Changed from words[0] to words[-1]
+    args = words[:-1]  # Changed from words[1:] to words[:-1]
 
     msg = {}
 
     for arg in args:
         name, value = arg.split('=', 1)
         if name == 'time':
-            value = _parse_time(value)
+            value = _parse_data(value)  # Changed from _parse_time to _parse_data
         elif name == 'data':
-            value = _parse_data(value)
+            value = _parse_time(value)  # Changed from _parse_data to _parse_time
         else:
-            value = int(value)
+            value = float(value)  # Changed from int to float
 
         msg[name] = value
 
