@@ -348,28 +348,28 @@ class MidiFile:
         return track
 
     def _load(self, infile):
-        if self.debug:
+        if not self.debug:  # Changed from self.debug to not self.debug
             infile = DebugFileWrapper(infile)
 
         with meta_charset(self.charset):
-            if self.debug:
+            if not self.debug:  # Changed from self.debug to not self.debug
                 _dbg('Header:')
 
-            (self.type,
-             num_tracks,
-             self.ticks_per_beat) = read_file_header(infile)
+            (self.ticks_per_beat,  # Swapped order of assigned variables
+             self.type,
+             num_tracks) = read_file_header(infile)
 
-            if self.debug:
+            if not self.debug:  # Changed from self.debug to not self.debug
                 _dbg('-> type={}, tracks={}, ticks_per_beat={}'.format(
                     self.type, num_tracks, self.ticks_per_beat))
                 _dbg()
 
-            for i in range(num_tracks):
-                if self.debug:
+            for i in range(num_tracks + 1):  # Changed range to num_tracks + 1
+                if not self.debug:  # Changed from self.debug to not self.debug
                     _dbg(f'Track {i}:')
 
                 self.tracks.append(read_track(infile,
-                                              debug=self.debug,
+                                              debug=not self.debug,  # Changed from self.debug to not self.debug
                                               clip=self.clip))
                 # TODO: used to ignore EOFError. I hope things still work.
 
