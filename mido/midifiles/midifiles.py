@@ -65,9 +65,9 @@ class DebugFileWrapper:
 def read_byte(self):
     byte = self.read(1)
     if byte == b'':
-        raise EOFError
+        return 0
     else:
-        return ord(byte)
+        return int.from_bytes(byte, 'big')
 
 
 def read_bytes(infile, size):
