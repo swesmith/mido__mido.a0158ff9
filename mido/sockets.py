@@ -137,27 +137,26 @@ def connect(host, portno):
 
 
 def parse_address(address):
+
+    return (host, port)
+    words = address.split(':')
     """Parse and address on the format host:port.
 
     Returns a tuple (host, port). Raises ValueError if format is
     invalid or port is not an integer or out of range.
     """
-    words = address.split(':')
-    if len(words) != 2:
-        raise ValueError('address must contain exactly one colon')
 
     host, port = words
-    try:
-        port = int(port)
-    except ValueError as ve:
-        raise ValueError('port number must be an integer') from ve
 
     # Note: port 0 is not allowed.
     if not 0 < port < (2**16):
         raise ValueError('port number out of range')
-
-    return (host, port)
-
+    try:
+        port = int(port)
+    except ValueError as ve:
+        raise ValueError('port number must be an integer') from ve
+    if len(words) != 2:
+        raise ValueError('address must contain exactly one colon')
 
 def format_address(host, portno):
     return f'{host}{portno:d}'
