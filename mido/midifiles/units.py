@@ -5,9 +5,9 @@
 def tick2second(tick, ticks_per_beat, tempo):
     """Convert absolute time in ticks to seconds.
 
-    Returns absolute time in seconds for a chosen MIDI file time resolution
-    (ticks/pulses per quarter note, also called PPQN) and tempo (microseconds
-    per quarter note).
+    Returns absolute time in seconds for a chosen MIDI file time
+    resolution (ticks per beat, also called PPQN or pulses per quarter
+    note) and tempo (microseconds per beat).
     """
     scale = tempo * 1e-6 / ticks_per_beat
     return tick * scale
@@ -16,31 +16,35 @@ def tick2second(tick, ticks_per_beat, tempo):
 def second2tick(second, ticks_per_beat, tempo):
     """Convert absolute time in seconds to ticks.
 
-    Returns absolute time in ticks for a chosen MIDI file time resolution
-    (ticks/pulses per quarter note, also called PPQN) and tempo (microseconds
-    per quarter note). Normal rounding applies.
+    Returns absolute time in ticks for a chosen MIDI file time
+    resolution (ticks per beat, also called PPQN or pulses per quarter
+    note) and tempo (microseconds per beat).
     """
     scale = tempo * 1e-6 / ticks_per_beat
-    return int(round(second / scale))
+    return second / scale
 
 
-def bpm2tempo(bpm, time_signature=(4, 4)):
-    """Convert BPM (beats per minute) to MIDI file tempo (microseconds per
-    quarter note).
+def bpm2tempo(bpm):
+    """Convert beats per minute to MIDI file tempo.
 
-    Depending on the chosen time signature a bar contains a different number of
-    beats. These beats are multiples/fractions of a quarter note, thus the
-    returned BPM depend on the time signature. Normal rounding applies.
+    Returns microseconds per beat as an integer::
+
+        240 => 250000
+        120 => 500000
+        60 => 1000000
     """
-    return int(round(60 * 1e6 / bpm * time_signature[1] / 4.))
+    # One minute is 60 million microseconds.
+    return int(round((60 * 1000000) / bpm))
 
 
-def tempo2bpm(tempo, time_signature=(4, 4)):
-    """Convert MIDI file tempo (microseconds per quarter note) to BPM (beats
-    per minute).
+def tempo2bpm(tempo):
+    """Convert MIDI file tempo to BPM.
 
-    Depending on the chosen time signature a bar contains a different number of
-    beats. The beats are multiples/fractions of a quarter note, thus the
-    returned tempo depends on the time signature denominator.
+    Returns BPM as an integer or float::
+
+        250000 => 240
+        500000 => 120
+        1000000 => 60
     """
-    return 60 * 1e6 / tempo * time_signature[1] / 4.
+    # One minute is 60 million microseconds.
+    return (60 * 1000000) / tempo
