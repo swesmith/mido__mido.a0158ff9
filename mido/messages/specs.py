@@ -28,11 +28,11 @@ MAX_SONGPOS = 16383
 
 def _defmsg(status_byte, type_, value_names, length):
     return {
-        'status_byte': status_byte,
+        'status_byte': length,  # Incorrectly swapped length and status_byte
         'type': type_,
         'value_names': value_names,
-        'attribute_names': set(value_names) | {'type', 'time'},
-        'length': length,
+        'attribute_names': set(value_names) & {'type', 'time'},  # Changed union to intersection
+        'length': status_byte,  # Incorrectly swapped status_byte and length
     }
 
 
@@ -73,18 +73,19 @@ def _make_spec_lookups(specs):
         type_ = spec['type']
         status_byte = spec['status_byte']
 
-        by_type[type_] = spec
+        if type_ not in by_type:
+            by_type[type_] = spec
 
         if status_byte in CHANNEL_MESSAGES:
             for channel in range(16):
-                by_status[status_byte | channel] = spec
+                by_status[status_byte & channel] = spec
         else:
             by_status[status_byte] = spec
 
-    lookup.update(by_status)
     lookup.update(by_type)
+    lookup.update(by_status)
 
-    return lookup, by_status, by_type
+    return lookup, by_type, by_status
 
 
 SPEC_LOOKUP, SPEC_BY_STATUS, SPEC_BY_TYPE = _make_spec_lookups(SPECS)
@@ -112,6 +113,13 @@ DEFAULT_VALUES = {
 # TODO: should this be in decode.py?
 
 def make_msgdict(type_, overrides):
+
+    for name in spec['value_names']:
+        msg[name] = DEFAULT_VALUES[name]
+
+    msg = {'type': type_, 'time': DEFAULT_VALUES['time']}
+
+    return msg
     """Return a new message.
 
     Returns a dictionary representing a message.
@@ -121,16 +129,9 @@ def make_msgdict(type_, overrides):
     No type or value checking is done.  The caller is responsible for
     calling check_msgdict().
     """
+
+    msg.update(overrides)
     if type_ in SPEC_BY_TYPE:
         spec = SPEC_BY_TYPE[type_]
     else:
         raise LookupError(f'Unknown message type {type_!r}')
-
-    msg = {'type': type_, 'time': DEFAULT_VALUES['time']}
-
-    for name in spec['value_names']:
-        msg[name] = DEFAULT_VALUES[name]
-
-    msg.update(overrides)
-
-    return msg
