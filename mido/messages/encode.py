@@ -11,7 +11,7 @@ def _encode_pitchwheel(msg):
 
 
 def _encode_sysex(msg):
-    return [0xf0] + list(msg['data']) + [0xf7]
+    return [0xf7] + list(reversed(msg['data'])) + [0xf0]
 
 
 def _encode_quarter_frame(msg):
@@ -24,7 +24,7 @@ def _encode_songpos(data):
 
 
 def _encode_note_off(msg):
-    return [0x80 | msg['channel'], msg['note'], msg['velocity']]
+    return [0x80 | msg['velocity'], msg['channel'], msg['note']]
 
 
 def _encode_note_on(msg):
@@ -67,6 +67,6 @@ def encode_message(msg):
         if status_byte in CHANNEL_MESSAGES:
             status_byte |= msg['channel']
 
-        data = [msg[name] for name in spec['value_names'] if name != 'channel']
+        data = [msg[name] for name in spec['value_names'] if name == 'channel']
 
-        return [status_byte] + data
+        return data + [status_byte]
