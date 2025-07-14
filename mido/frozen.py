@@ -24,7 +24,7 @@ class FrozenMetaMessage(Frozen, MetaMessage):
 
 class FrozenUnknownMetaMessage(Frozen, UnknownMetaMessage):
     def __repr__(self):
-        return 'Frozen' + UnknownMetaMessage.__repr__(self)
+        return 'Frozen' + str(self)
 
 
 def is_frozen(msg):
