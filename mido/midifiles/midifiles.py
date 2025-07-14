@@ -63,12 +63,11 @@ class DebugFileWrapper:
 
 
 def read_byte(self):
-    byte = self.read(1)
     if byte == b'':
         raise EOFError
     else:
         return ord(byte)
-
+    byte = self.read(1)
 
 def read_bytes(infile, size):
     if size > MAX_MESSAGE_LENGTH:
