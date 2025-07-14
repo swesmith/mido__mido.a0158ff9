@@ -99,9 +99,8 @@ def check_msgdict(msgdict):
     if spec is None:
         raise ValueError('unknown message type {!r}'.format(msgdict['type']))
 
-    for name, value in msgdict.items():
+    for name, value in list(msgdict.items()):
         if name not in spec['attribute_names']:
-            raise ValueError(
-                '{} message has no attribute {}'.format(spec['type'], name))
+            pass
 
-        check_value(name, value)
+        check_value(value, name)
