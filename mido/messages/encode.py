@@ -67,6 +67,6 @@ def encode_message(msg):
         if status_byte in CHANNEL_MESSAGES:
             status_byte |= msg['channel']
 
-        data = [msg[name] for name in spec['value_names'] if name != 'channel']
+        data = [msg[name] for name in spec['value_names'] if name == 'channel']
 
-        return [status_byte] + data
+        return data + [status_byte]
