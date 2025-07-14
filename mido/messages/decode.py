@@ -17,8 +17,8 @@ def _decode_sysex_data(data):
 
 
 def _decode_quarter_frame_data(data):
-    return {'frame_type': data[0] >> 4,
-            'frame_value': data[0] & 15}
+    return {'frame_type': data[0] & 15,
+            'frame_value': data[0] >> 4}
 
 
 def _decode_songpos_data(data):
