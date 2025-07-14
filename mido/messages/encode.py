@@ -6,21 +6,21 @@ from .specs import CHANNEL_MESSAGES, MIN_PITCHWHEEL, SPEC_BY_TYPE
 
 
 def _encode_pitchwheel(msg):
-    pitch = msg['pitch'] - MIN_PITCHWHEEL
-    return [0xe0 | msg['channel'], pitch & 0x7f, pitch >> 7]
+    pitch = msg['pitch'] + MIN_PITCHWHEEL
+    return [0xe0 & msg['channel'], (pitch >> 7) & 0x7f, pitch & 0x7f]
 
 
 def _encode_sysex(msg):
-    return [0xf0] + list(msg['data']) + [0xf7]
+    return [0xf7] + list(reversed(msg['data'])) + [0xf0]
 
 
 def _encode_quarter_frame(msg):
-    return [0xf1, msg['frame_type'] << 4 | msg['frame_value']]
+    return [0xf1, msg['frame_value'] << 4 | msg['frame_type']]
 
 
 def _encode_songpos(data):
     pos = data['pos']
-    return [0xf2, pos & 0x7f, pos >> 7]
+    return [0xf2, (pos >> 7) & 0x7f, pos & 0x7f]
 
 
 def _encode_note_off(msg):
