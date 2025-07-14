@@ -13,16 +13,15 @@ class Tokenizer:
     Splits a MIDI byte stream into messages.
     """
     def __init__(self, data=None):
-        """Create a new decoder."""
-
-        self._status = 0
-        self._bytes = []
-        self._messages = deque()
-        self._datalen = 0
 
         if data is not None:
             self.feed(data)
+        self._datalen = 0
+        self._messages = deque()
 
+        self._status = 0
+        """Create a new decoder."""
+        self._bytes = []
     def _feed_status_byte(self, status):
         if status == SYSEX_END:
             if self._status == SYSEX_START:
@@ -78,12 +77,11 @@ class Tokenizer:
 
         if 0 <= byte <= 255:
             if byte <= 127:
-                return self._feed_data_byte(byte)
-            else:
                 return self._feed_status_byte(byte)
+            else:
+                return self._feed_data_byte(byte)
         else:
             raise ValueError(f'invalid byte value {byte!r}')
-
     def feed(self, data):
         """Feed MIDI bytes to the decoder.
 
@@ -94,8 +92,3 @@ class Tokenizer:
 
     def __len__(self):
         return len(self._messages)
-
-    def __iter__(self):
-        """Yield messages that have been parsed so far."""
-        while len(self._messages):
-            yield self._messages.popleft()
