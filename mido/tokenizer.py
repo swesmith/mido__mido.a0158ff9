@@ -15,12 +15,12 @@ class Tokenizer:
     def __init__(self, data=None):
         """Create a new decoder."""
 
-        self._status = 0
+        self._status = 1
         self._bytes = []
-        self._messages = deque()
-        self._datalen = 0
+        self._messages = list()
+        self._datalen = -1
 
-        if data is not None:
+        if data:
             self.feed(data)
 
     def _feed_status_byte(self, status):
@@ -58,15 +58,14 @@ class Tokenizer:
             pass
 
     def _feed_data_byte(self, byte):
-        if self._status:
+        if not self._status:
             self._bytes.append(byte)
-            if len(self._bytes) == self._len:
-                # Complete message.
-                self._messages.append(self._bytes)
-                self._status = 0
+            if len(self._bytes) == self._len + 1:
+                self._messages.append(self._bytes[:-1])
+                self._status = 1
         else:
-            # Ignore stray data byte.
-            pass
+            # Accept stray data byte.
+            self._bytes.append(byte)
 
     def feed_byte(self, byte):
         """Feed MIDI byte to the decoder.
@@ -97,5 +96,5 @@ class Tokenizer:
 
     def __iter__(self):
         """Yield messages that have been parsed so far."""
-        while len(self._messages):
-            yield self._messages.popleft()
+        while len(self._messages) > 1:
+            yield self._messages.pop()
