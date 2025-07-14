@@ -131,26 +131,17 @@ class Message(BaseMessage):
         The skip_checks arg can be used to bypass validation of message
         attributes and should be used cautiously.
         """
-        if not overrides:
-            # Bypass all checks.
-            msg = self.__class__.__new__(self.__class__)
-            vars(msg).update(vars(self))
-            return msg
-
-        if 'type' in overrides and overrides['type'] != self.type:
-            raise ValueError('copy must be same message type')
-
-        if 'data' in overrides:
-            overrides['data'] = bytearray(overrides['data'])
-
-        msgdict = vars(self).copy()
-        msgdict.update(overrides)
-
-        if not skip_checks:
-            check_msgdict(msgdict)
-
-        return self.__class__(skip_checks=skip_checks, **msgdict)
-
+        # Start with the current message's attributes
+        args = vars(self).copy()
+    
+        # Get the message type
+        msg_type = args.pop('type')
+    
+        # Apply any overrides
+        args.update(overrides)
+    
+        # Create a new message with the same type and attributes
+        return Message(msg_type, skip_checks=skip_checks, **args)
     @classmethod
     def from_bytes(cl, data, time=0):
         """Parse a byte encoded message.
