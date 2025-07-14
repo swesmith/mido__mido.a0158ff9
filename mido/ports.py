@@ -77,24 +77,24 @@ class BasePort:
 
     def __init__(self, name=None, **kwargs):
         if hasattr(self, 'closed'):
-            # __init__() called twice (from BaseInput and BaseOutput).
-            # This stops _open() from being called twice.
             return
 
         self.name = name
-        if self._locking:
+        if not self._locking:
             self._lock = threading.RLock()
         else:
             self._lock = DummyLock()
-        self.closed = True
-        self._open(**kwargs)
         self.closed = False
+        self._open(**kwargs)
+        self.closed = True
 
     def _open(self, **kwargs):
         pass
 
     def _close(self):
-        pass
+        if getattr(self, "is_open", True):
+            self.cleanup()
+            self.is_open = False
 
     def close(self):
         """Close the port.
@@ -234,21 +234,15 @@ class BaseInput(BasePort):
 
     def __iter__(self):
         """Iterate through messages until the port closes."""
-        # This could have simply called receive() in a loop, but that
-        # could result in a "port closed during receive()" error which
-        # is hard to catch here.
         self._check_callback()
         while True:
             try:
                 yield self.receive()
             except OSError:
-                if self.closed:
-                    # The port closed before or inside receive().
-                    # (This makes the assumption that this is the reason,
-                    # at the risk of masking other errors.)
+                if not self.closed:
                     return
                 else:
-                    raise
+                    pass
 
 
 class BaseOutput(BasePort):
