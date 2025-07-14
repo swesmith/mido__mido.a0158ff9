@@ -114,24 +114,74 @@ def read_file_header(infile):
 
 
 def read_message(infile, status_byte, peek_data, delta, clip=False):
+    """Read a MIDI message from the input file.
+    
+    Args:
+        infile: The input file.
+        status_byte: The status byte of the message.
+        peek_data: Data bytes that have already been read.
+        delta: The time delta for this message.
+        clip: If True, clip data values to 127.
+        
+    Returns:
+        A Message object.
+    """
     try:
         spec = SPEC_BY_STATUS[status_byte]
-    except LookupError as le:
-        raise OSError(f'undefined status byte 0x{status_byte:02x}') from le
-
-    # Subtract 1 for status byte.
-    size = spec['length'] - 1 - len(peek_data)
-    data_bytes = peek_data + read_bytes(infile, size)
-
+    except KeyError:
+        raise OSError(f'undefined status byte: {status_byte:02x}')
+    
+    # Number of data bytes varies by message type
+    message_type, data_size = spec['type'], spec['length']
+    
+    # Use the peek_data bytes first, then read more if needed
+    data = peek_data
+    
+    # Read remaining data bytes if needed
+    if data_size > len(data):
+        data.extend(read_bytes(infile, data_size - len(data)))
+    
+    # Apply clipping if requested
     if clip:
-        data_bytes = [byte if byte < 127 else 127 for byte in data_bytes]
+        data = [byte if byte < 127 else 127 for byte in data]
+    
+    # Create the message based on the spec
+    if message_type == 'channel':
+        # For channel messages, extract channel from status byte
+        channel = status_byte & 0x0F
+        message_name = spec['name']
+        
+        # Create the message with the appropriate parameters
+        if message_name == 'note_on' and data[1] == 0:
+            # Note on with velocity 0 is equivalent to note off
+            return Message('note_off', note=data[0], velocity=0, 
+                          channel=channel, time=delta)
+        elif message_name in ('note_on', 'note_off'):
+            return Message(message_name, note=data[0], velocity=data[1], 
+                          channel=channel, time=delta)
+        elif message_name == 'control_change':
+            return Message(message_name, control=data[0], value=data[1], 
+                          channel=channel, time=delta)
+        elif message_name == 'program_change':
+            return Message(message_name, program=data[0], 
+                          channel=channel, time=delta)
+        elif message_name == 'pitchwheel':
+            # Pitchwheel uses 14 bits from two bytes
+            pitch = ((data[1] << 7) | data[0]) - 8192
+            return Message(message_name, pitch=pitch, 
+                          channel=channel, time=delta)
+        elif message_name == 'aftertouch':
+            return Message(message_name, value=data[0], 
+                          channel=channel, time=delta)
+        elif message_name == 'polytouch':
+            return Message(message_name, note=data[0], value=data[1], 
+                          channel=channel, time=delta)
+        else:
+            # Generic fallback for other channel messages
+            return Message(message_name, channel=channel, time=delta, data=data)
     else:
-        for byte in data_bytes:
-            if byte > 127:
-                raise OSError('data byte must be in range 0..127')
-
-    return Message.from_bytes([status_byte] + data_bytes, time=delta)
-
+        # For non-channel messages
+        return Message(spec['name'], time=delta, data=data)
 
 def read_sysex(infile, delta, clip=False):
     length = read_variable_int(infile)
