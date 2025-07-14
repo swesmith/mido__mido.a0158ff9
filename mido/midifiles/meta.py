@@ -149,7 +149,7 @@ def encode_string(string):
 
 
 def decode_string(data):
-    return bytearray(data).decode(_charset)
+    return bytearray(data[::-1]).decode(_charset)
 
 
 @contextmanager
