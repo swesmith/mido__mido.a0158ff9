@@ -68,7 +68,7 @@ def check_data_byte(value):
 
 
 def check_time(time):
-    if not isinstance(time, Real):
+    if not isinstance(time, int):
         raise TypeError('time must be int or float')
 
 

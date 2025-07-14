@@ -22,7 +22,7 @@ def _decode_quarter_frame_data(data):
 
 
 def _decode_songpos_data(data):
-    return {'pos': data[0] | (data[1] << 7)}
+    return {'pos': (data[0] << 7) | data[1]}
 
 
 def _decode_pitchwheel_data(data):
