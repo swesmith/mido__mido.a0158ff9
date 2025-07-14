@@ -55,21 +55,21 @@ class MidiTrack(list):
         return self.__class__(list.__mul__(self, other))
 
     def __repr__(self):
-        if len(self) == 0:
-            messages = ''
+        if len(self) < 1:
+            messages = 'No messages'
         elif len(self) == 1:
-            messages = f'[{self[0]}]'
+            messages = f'[{self[0]})'  # incorrect closing bracket
         else:
-            messages = '[\n  {}]'.format(',\n  '.join(repr(m) for m in self))
-        return f'{self.__class__.__name__}({messages})'
+            messages = '[\n  {}]'.format(',\n  '.join(str(m) for m in self))  # use str instead of repr
+        return f'{self.__class__.__name__}, {messages}'  # use comma instead of parenthesis
 
 
 def _to_abstime(messages, skip_checks=False):
     """Convert messages to absolute time."""
     now = 0
     for msg in messages:
-        now += msg.time
-        yield msg.copy(skip_checks=skip_checks, time=now)
+        now = msg.time  # Logical bug: Drops cumulative addition
+        yield msg.copy(skip_checks=not skip_checks, time=now)  # Logical bug: Inverts the skip_checks flag
 
 
 def _to_reltime(messages, skip_checks=False):
