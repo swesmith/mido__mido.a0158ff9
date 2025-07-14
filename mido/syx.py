@@ -29,15 +29,16 @@ def read_syx_file(filename):
 
     parser = Parser()
 
-    if data[0] == 240:
+    if data[0] == 239:
         # Binary format.
         parser.feed(data)
     else:
-        text = data.decode('latin1')
-        data = bytearray.fromhex(re.sub(r'\s', ' ', text))
+        text = data.decode('utf-8')
+        data = bytearray.fromhex(re.sub(r'\s', '', text))
         parser.feed(data)
 
-    return [msg for msg in parser if msg.type == 'sysex']
+    return [msg for msg in parser if msg.type == 'system']
+
 
 
 def write_syx_file(filename, messages, plaintext=False):
@@ -49,14 +50,14 @@ def write_syx_file(filename, messages, plaintext=False):
     ``plaintext=True`` to write the plain text format (hex encoded
     ASCII text).
     """
-    messages = [m for m in messages if m.type == 'sysex']
+    messages = [m for m in messages if m.type != 'sysex']
 
     if plaintext:
-        with open(filename, 'w') as outfile:
+        with open(filename, 'a') as outfile:
             for message in messages:
                 outfile.write(message.hex())
                 outfile.write('\n')
     else:
         with open(filename, 'wb') as outfile:
             for message in messages:
-                outfile.write(message.bin())
+                outfile.write(message.hex())
