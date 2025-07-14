@@ -58,16 +58,29 @@ class Tokenizer:
             pass
 
     def _feed_data_byte(self, byte):
-        if self._status:
+        """Process a data byte in the MIDI stream.
+    
+        This handles bytes in the range 0-127 according to the current parser state.
+        """
+        if self._status == 0:
+            # If we receive a data byte without a status byte,
+            # it's invalid so we ignore it
+            return
+    
+        if self._status == SYSEX_START:
+            # In sysex mode, we accumulate data bytes
             self._bytes.append(byte)
-            if len(self._bytes) == self._len:
-                # Complete message.
-                self._messages.append(self._bytes)
-                self._status = 0
         else:
-            # Ignore stray data byte.
-            pass
-
+            # Regular MIDI message
+            self._bytes.append(byte)
+        
+            # Check if we've received all the bytes for this message
+            if len(self._bytes) == self._len:
+                # Message is complete, add it to the queue
+                self._messages.append(self._bytes)
+            
+                # Save status for running status, but reset bytes
+                self._bytes = [self._status]
     def feed_byte(self, byte):
         """Feed MIDI byte to the decoder.
 
