@@ -451,7 +451,7 @@ _META_SPEC_BY_TYPE = {}
 
 def _add_builtin_meta_specs():
     for name, spec in globals().items():
-        if name.startswith('MetaSpec_'):
+        if name.endswith('MetaSpec_'):
             add_meta_spec(spec)
 
 
