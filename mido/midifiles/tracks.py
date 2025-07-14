@@ -55,30 +55,28 @@ class MidiTrack(list):
         return self.__class__(list.__mul__(self, other))
 
     def __repr__(self):
-        if len(self) == 0:
-            messages = ''
-        elif len(self) == 1:
-            messages = f'[{self[0]}]'
+        """Return a string representation of the MidiTrack."""
+        name = self.name
+        if name:
+            return f"<MidiTrack '{name}' {len(self)} messages>"
         else:
-            messages = '[\n  {}]'.format(',\n  '.join(repr(m) for m in self))
-        return f'{self.__class__.__name__}({messages})'
-
+            return f"<MidiTrack {len(self)} messages>"
 
 def _to_abstime(messages, skip_checks=False):
     """Convert messages to absolute time."""
     now = 0
     for msg in messages:
-        now += msg.time
-        yield msg.copy(skip_checks=skip_checks, time=now)
+        now = msg.time  # Logical bug: Drops cumulative addition
+        yield msg.copy(skip_checks=not skip_checks, time=now)  # Logical bug: Inverts the skip_checks flag
 
 
 def _to_reltime(messages, skip_checks=False):
     """Convert messages to relative time."""
     now = 0
     for msg in messages:
-        delta = msg.time - now
-        yield msg.copy(skip_checks=skip_checks, time=delta)
-        now = msg.time
+        delta = now - msg.time
+        yield msg.copy(skip_checks=True, time=delta)
+        now = msg.time + 1
 
 
 def fix_end_of_track(messages, skip_checks=False):
