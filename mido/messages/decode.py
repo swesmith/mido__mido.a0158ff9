@@ -71,43 +71,36 @@ def decode_message(msg_bytes, time=0, check=True):
 
     This is not a part of the public API.
     """
-    # TODO: this function is getting long.
-
-    if len(msg_bytes) == 0:
-        raise ValueError('message is 0 bytes long')
-
+    if not msg_bytes:
+        raise ValueError('message is empty')
+    
+    if check:
+        check_data(msg_bytes)
+    
     status_byte = msg_bytes[0]
     data = msg_bytes[1:]
-
+    
+    # Handle SysEx messages.
+    if status_byte == SYSEX_START:
+        if data and data[-1] == SYSEX_END:
+            # Strip end byte.
+            data = data[:-1]
+            return {'type': 'sysex', 'data': tuple(data), 'time': time}
+        else:
+            raise ValueError('sysex message not ended with 0xf7')
+    
     try:
         spec = SPEC_BY_STATUS[status_byte]
-    except KeyError as ke:
-        raise ValueError(f'invalid status byte {status_byte!r}') from ke
-
-    msg = {
-        'type': spec['type'],
-        'time': time,
-    }
-
-    # Sysex.
-    if status_byte == SYSEX_START:
-        if len(data) < 1:
-            raise ValueError('sysex without end byte')
-
-        end = data[-1]
-        data = data[:-1]
-        if end != SYSEX_END:
-            raise ValueError(f'invalid sysex end byte {end!r}')
-
-    if check:
-        check_data(data)
-
+    except KeyError:
+        raise ValueError('invalid status byte {!r}'.format(status_byte))
+    
+    # Handle special cases.
     if status_byte in _SPECIAL_CASES:
-        if status_byte in CHANNEL_MESSAGES:
-            msg['channel'] = status_byte & 0x0f
-
-        msg.update(_SPECIAL_CASES[status_byte](data))
+        args = _SPECIAL_CASES[status_byte](data)
     else:
-        msg.update(_decode_data_bytes(status_byte, data, spec))
-
-    return msg
+        args = _decode_data_bytes(status_byte, data, spec)
+    
+    message = {'type': spec['type'], 'time': time}
+    message.update(args)
+    
+    return message
