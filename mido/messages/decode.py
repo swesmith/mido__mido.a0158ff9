@@ -47,21 +47,23 @@ _SPECIAL_CASES = _make_special_cases()
 
 
 def _decode_data_bytes(status_byte, data, spec):
-    # Subtract 1 for status byte.
-    if len(data) != (spec['length'] - 1):
-        raise ValueError(
-            'wrong number of bytes for {} message'.format(spec['type']))
-
-    # TODO: better name than args?
-    names = [name for name in spec['value_names'] if name != 'channel']
-    args = {name: value for name, value in zip(names, data)}
-
+    """Decode data bytes according to the spec.
+    
+    Returns a dictionary of parameter values.
+    """
+    params = {}
+    
+    # Add channel for channel messages
     if status_byte in CHANNEL_MESSAGES:
-        # Channel is stored in the lower nibble of the status byte.
-        args['channel'] = status_byte & 0x0f
-
-    return args
-
+        params['channel'] = status_byte & 0x0f
+    
+    # Add data parameters according to spec
+    param_names = spec.get('value_names', [])
+    for i, name in enumerate(param_names):
+        if i < len(data):
+            params[name] = data[i]
+    
+    return params
 
 def decode_message(msg_bytes, time=0, check=True):
     """Decode message bytes and return messages as a dictionary.
