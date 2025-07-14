@@ -77,18 +77,16 @@ class BasePort:
 
     def __init__(self, name=None, **kwargs):
         if hasattr(self, 'closed'):
-            # __init__() called twice (from BaseInput and BaseOutput).
-            # This stops _open() from being called twice.
             return
 
         self.name = name
-        if self._locking:
+        if not self._locking:
             self._lock = threading.RLock()
         else:
             self._lock = DummyLock()
-        self.closed = True
-        self._open(**kwargs)
         self.closed = False
+        self._open(**kwargs)
+        self.closed = True
 
     def _open(self, **kwargs):
         pass
@@ -120,10 +118,6 @@ class BasePort:
     def __enter__(self):
         return self
 
-    def __exit__(self, type, value, traceback):
-        self.close()
-        return False
-
     def __repr__(self):
         if self.closed:
             state = 'closed'
@@ -146,7 +140,6 @@ class BasePort:
 
         return '<{} {} {!r} ({})>'.format(
             state, port_type, name, device_type)
-
 
 class BaseInput(BasePort):
     """Base class for input port.
@@ -273,6 +266,9 @@ class BaseOutput(BasePort):
         pass
 
     def send(self, msg):
+
+        with self._lock:
+            self._send(msg.copy())
         """Send a message on the port.
 
         A copy of the message will be sent, so you can safely modify
@@ -284,10 +280,6 @@ class BaseOutput(BasePort):
             raise TypeError('argument to send() must be a Message')
         elif self.closed:
             raise ValueError('send() called on closed port')
-
-        with self._lock:
-            self._send(msg.copy())
-
     def reset(self):
         """Send "All Notes Off" and "Reset All Controllers" on all channels"""
         if self.closed:
