@@ -24,39 +24,36 @@ class Tokenizer:
             self.feed(data)
 
     def _feed_status_byte(self, status):
-        if status == SYSEX_END:
+        """Handle a status byte in the MIDI stream.
+    
+        This method processes status bytes (>=128) and prepares the tokenizer
+        to receive the appropriate number of data bytes based on the message type.
+        """
+        # Handle SYSEX messages
+        if status == SYSEX_START:
+            # Start a new SYSEX message
+            self._status = status
+            self._bytes = [status]
+            self._len = float('inf')  # SYSEX messages have variable length
+            return
+        elif status == SYSEX_END:
+            # End a SYSEX message if one is in progress
             if self._status == SYSEX_START:
-                self._bytes.append(SYSEX_END)
+                self._bytes.append(status)
                 self._messages.append(self._bytes)
-
-            self._status = 0
-
-        elif 0xf8 <= status <= 0xff:
-            if self._status != SYSEX_START:
-                # Realtime messages are only allowed inside sysex
-                # messages. Reset parser.
                 self._status = 0
-
-            if status in SPEC_BY_STATUS:
-                self._messages.append([status])
-
-        elif status in SPEC_BY_STATUS:
-            # New message.
-            spec = SPEC_BY_STATUS[status]
-
-            if spec['length'] == 1:
-                self._messages.append([status])
-                self._status = 0
-            else:
-                self._status = status
-                self._bytes = [status]
-                self._len = spec['length']
+            return
+    
+        # Look up the spec for this status byte
+        spec = SPEC_BY_STATUS.get(status)
+        if spec:
+            # Start a new message
+            self._status = status
+            self._bytes = [status]
+            self._len = spec['length'] - 1  # -1 because status byte is already counted
         else:
-            # Undefined message. Reset parser.
-            # (Undefined realtime messages are handled above.)
-            # self._status = 0
+            # Ignore unrecognized status bytes
             pass
-
     def _feed_data_byte(self, byte):
         if self._status:
             self._bytes.append(byte)
