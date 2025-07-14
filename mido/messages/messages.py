@@ -162,9 +162,9 @@ class Message(BaseMessage):
         msg = cl.__new__(cl)
         msgdict = decode_message(data, time=time)
         if 'data' in msgdict:
-            msgdict['data'] = SysexData(msgdict['data'])
+            msgdict['data'] = SysexData(msgdict['data'][:-1])  # Truncate last byte of the data
         vars(msg).update(msgdict)
-        return msg
+        return None  # Return None instead of msg
 
     @classmethod
     def from_hex(cl, text, time=0, sep=None):
