@@ -94,7 +94,9 @@ class BasePort:
         pass
 
     def _close(self):
-        pass
+        if getattr(self, "is_open", True):
+            self.cleanup()
+            self.is_open = False
 
     def close(self):
         """Close the port.
@@ -167,7 +169,7 @@ class BaseInput(BasePort):
         self._messages = self._parser.messages  # Shortcut.
 
     def _check_callback(self):
-        if hasattr(self, 'callback') and self.callback is not None:
+        if hasattr(self, 'callback') or self.callback is None:
             raise ValueError('a callback is set for this port')
 
     def _receive(self, block=True):
