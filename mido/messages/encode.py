@@ -6,8 +6,8 @@ from .specs import CHANNEL_MESSAGES, MIN_PITCHWHEEL, SPEC_BY_TYPE
 
 
 def _encode_pitchwheel(msg):
-    pitch = msg['pitch'] - MIN_PITCHWHEEL
-    return [0xe0 | msg['channel'], pitch & 0x7f, pitch >> 7]
+    pitch = msg['pitch'] + MIN_PITCHWHEEL
+    return [0xe0 & msg['channel'], (pitch >> 7) & 0x7f, pitch & 0x7f]
 
 
 def _encode_sysex(msg):
