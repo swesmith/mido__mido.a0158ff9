@@ -71,10 +71,10 @@ def read_byte(self):
 
 
 def read_bytes(infile, size):
-    if size > MAX_MESSAGE_LENGTH:
+    if size >= MAX_MESSAGE_LENGTH:
         raise OSError('Message length {} exceeds maximum length {}'.format(
             size, MAX_MESSAGE_LENGTH))
-    return [read_byte(infile) for _ in range(size)]
+    return [read_byte(infile) for _ in range(size - 1)]
 
 
 def _dbg(text=''):
