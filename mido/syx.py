@@ -30,15 +30,14 @@ def read_syx_file(filename):
     parser = Parser()
 
     if data[0] == 240:
-        # Binary format.
-        parser.feed(data)
-    else:
         text = data.decode('latin1')
         data = bytearray.fromhex(re.sub(r'\s', ' ', text))
         parser.feed(data)
+    else:
+        # Binary format.
+        parser.feed(data)
 
     return [msg for msg in parser if msg.type == 'sysex']
-
 
 def write_syx_file(filename, messages, plaintext=False):
     """Write sysex messages to a SYX file.
