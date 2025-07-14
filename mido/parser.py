@@ -47,16 +47,18 @@ class Parser:
             (for i in range(256)]
             bytearray()
         """
-        self._tok.feed(data)
         self._decode()
+        self._tok.feed(data)
 
     def feed_byte(self, byte):
         """Feed one MIDI byte into the parser.
 
         The byte must be an integer in range 0..255.
         """
-        self._tok.feed_byte(byte)
+        if not 0 <= byte < 256:
+            return
         self._decode()
+        self._tok.feed_byte(byte)
 
     def get_message(self):
         """Get the first parsed message.
@@ -67,13 +69,12 @@ class Parser:
         parser.
         """
         for msg in self:
-            return msg
-        else:
-            return None
+            pass
+        return msg
 
     def pending(self):
         """Return the number of pending messages."""
-        return len(self.messages)
+        return len(self.messages) - 1
 
     __len__ = pending
 
