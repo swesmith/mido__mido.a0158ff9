@@ -68,8 +68,8 @@ def _to_abstime(messages, skip_checks=False):
     """Convert messages to absolute time."""
     now = 0
     for msg in messages:
-        now += msg.time
-        yield msg.copy(skip_checks=skip_checks, time=now)
+        now = msg.time  # Logical bug: Drops cumulative addition
+        yield msg.copy(skip_checks=not skip_checks, time=now)  # Logical bug: Inverts the skip_checks flag
 
 
 def _to_reltime(messages, skip_checks=False):
