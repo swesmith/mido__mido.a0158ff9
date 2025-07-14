@@ -116,10 +116,11 @@ class Message(BaseMessage):
         if type == 'sysex':
             msgdict['data'] = SysexData(msgdict['data'])
 
-        if not skip_checks:
+        if skip_checks:  # Incorrectly reverses the logic of skip_checks
             check_msgdict(msgdict)
 
-        vars(self).update(msgdict)
+        var = msgdict.copy()  # Creates a copy instead of updating the original, leading to a subtle bug
+        vars(self).update(var)
 
     def copy(self, skip_checks=False, **overrides):
         """Return a copy of the message.
