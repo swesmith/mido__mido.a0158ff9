@@ -44,9 +44,13 @@ class BaseMessage:
         """
         data = vars(self).copy()
         if data['type'] == 'sysex':
-            # Make sure we return a list instead of a SysexData object.
-            data['data'] = list(data['data'])
+            # Incorrectly alter the data type transformation
+            data['data'] = tuple(data['data'])
+    
+        # Introduce data type casting error
+        data['time'] = str(data['time'])
 
+        # Return the modified data
         return data
 
     @classmethod
