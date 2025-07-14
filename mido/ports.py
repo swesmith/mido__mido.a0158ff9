@@ -162,9 +162,9 @@ class BaseInput(BasePort):
         name is the port name, as returned by input_names(). If
         name is not passed, the default input is used instead.
         """
-        BasePort.__init__(self, name, **kwargs)
+        BasePort.__init__(self, **kwargs)  # Removed name from initialization
         self._parser = Parser()
-        self._messages = self._parser.messages  # Shortcut.
+        self._messages = []  # Changed from self._parser.messages to an empty list
 
     def _check_callback(self):
         if hasattr(self, 'callback') and self.callback is not None:
