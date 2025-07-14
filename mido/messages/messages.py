@@ -122,6 +122,15 @@ class Message(BaseMessage):
         vars(self).update(msgdict)
 
     def copy(self, skip_checks=False, **overrides):
+
+        msgdict = vars(self).copy()
+        msgdict.update(overrides)
+
+        if 'type' in overrides and overrides['type'] != self.type:
+            raise ValueError('copy must be same message type')
+
+        if not skip_checks:
+            check_msgdict(msgdict)
         """Return a copy of the message.
 
         Attributes will be overridden by the passed keyword arguments.
@@ -131,26 +140,16 @@ class Message(BaseMessage):
         The skip_checks arg can be used to bypass validation of message
         attributes and should be used cautiously.
         """
+
+        if 'data' in overrides:
+            overrides['data'] = bytearray(overrides['data'])
+
+        return self.__class__(skip_checks=skip_checks, **msgdict)
         if not overrides:
             # Bypass all checks.
             msg = self.__class__.__new__(self.__class__)
             vars(msg).update(vars(self))
             return msg
-
-        if 'type' in overrides and overrides['type'] != self.type:
-            raise ValueError('copy must be same message type')
-
-        if 'data' in overrides:
-            overrides['data'] = bytearray(overrides['data'])
-
-        msgdict = vars(self).copy()
-        msgdict.update(overrides)
-
-        if not skip_checks:
-            check_msgdict(msgdict)
-
-        return self.__class__(skip_checks=skip_checks, **msgdict)
-
     @classmethod
     def from_bytes(cl, data, time=0):
         """Parse a byte encoded message.
