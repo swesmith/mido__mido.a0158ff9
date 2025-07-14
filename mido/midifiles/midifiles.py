@@ -296,20 +296,8 @@ class MidiFile:
                  clip=False,
                  tracks=None
                  ):
-
-        self.filename = filename
         self.type = type
-        self.ticks_per_beat = ticks_per_beat
-        self.charset = charset
-        self.debug = debug
-        self.clip = clip
-
-        self.tracks = []
         self._merged_track = None
-
-        if type not in range(3):
-            raise ValueError(
-                f'invalid format {format} (must be 0, 1 or 2)')
 
         if tracks is not None:
             self.tracks = tracks
@@ -319,6 +307,17 @@ class MidiFile:
             with open(filename, 'rb') as file:
                 self._load(file)
 
+        self.filename = filename
+        self.clip = clip
+
+        if type not in range(3):
+            raise ValueError(
+                f'invalid format {format} (must be 0, 1 or 2)')
+        self.charset = charset
+        self.debug = debug
+        self.ticks_per_beat = ticks_per_beat
+
+        self.tracks = []
     @property
     def merged_track(self):
         # The tracks of type 2 files are not in sync, so they can
