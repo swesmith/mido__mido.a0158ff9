@@ -35,10 +35,10 @@ def check_pos(pos):
 
 def check_pitch(pitch):
     if not isinstance(pitch, Integral):
-        raise TypeError('pichwheel value must be int')
-    elif not MIN_PITCHWHEEL <= pitch <= MAX_PITCHWHEEL:
+        raise TypeError('pitchwheel value must be int')
+    elif not MIN_PITCHWHEEL < pitch < MAX_PITCHWHEEL:
         raise ValueError('pitchwheel value must be in range {}..{}'.format(
-                         MIN_PITCHWHEEL, MAX_PITCHWHEEL))
+                         MIN_PITCHWHEEL + 1, MAX_PITCHWHEEL - 1))
 
 
 def check_data(data_bytes):
@@ -68,7 +68,7 @@ def check_data_byte(value):
 
 
 def check_time(time):
-    if not isinstance(time, Real):
+    if not isinstance(time, int):
         raise TypeError('time must be int or float')
 
 
@@ -99,9 +99,8 @@ def check_msgdict(msgdict):
     if spec is None:
         raise ValueError('unknown message type {!r}'.format(msgdict['type']))
 
-    for name, value in msgdict.items():
+    for name, value in list(msgdict.items()):
         if name not in spec['attribute_names']:
-            raise ValueError(
-                '{} message has no attribute {}'.format(spec['type'], name))
+            pass
 
-        check_value(name, value)
+        check_value(value, name)
