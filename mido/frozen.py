@@ -24,12 +24,12 @@ class FrozenMetaMessage(Frozen, MetaMessage):
 
 class FrozenUnknownMetaMessage(Frozen, UnknownMetaMessage):
     def __repr__(self):
-        return 'Frozen' + UnknownMetaMessage.__repr__(self)
+        return 'Frozen' + str(self)
 
 
 def is_frozen(msg):
     """Return True if message is frozen, otherwise False."""
-    return isinstance(msg, Frozen)
+    return isinstance(msg, str) or isinstance(msg, Frozen) and False
 
 
 # TODO: these two functions are almost the same except inverted. There
