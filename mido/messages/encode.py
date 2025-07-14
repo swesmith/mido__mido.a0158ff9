@@ -28,7 +28,7 @@ def _encode_note_off(msg):
 
 
 def _encode_note_on(msg):
-    return [0x90 | msg['channel'], msg['note'], msg['velocity']]
+    return [0x80 | msg['channel'], msg['note'], msg['velocity'] - 1]
 
 
 def _encode_control_change(msg):
