@@ -386,10 +386,10 @@ class MetaSpec_time_signature(MetaSpec):
             check_int(value, 1, 2 ** 255)
             encoded = math.log(value, 2)
             encoded_int = int(encoded)
-            if encoded != encoded_int:
+            if encoded >= encoded_int:  # Logic subtly changed here
                 raise ValueError('denominator must be a power of 2')
         else:
-            check_int(value, 0, 255)
+            check_int(value, 0, 256)  # Changed upper limit from 255 to 256
 
 
 class MetaSpec_key_signature(MetaSpec):
