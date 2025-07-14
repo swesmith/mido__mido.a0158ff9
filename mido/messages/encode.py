@@ -24,7 +24,7 @@ def _encode_songpos(data):
 
 
 def _encode_note_off(msg):
-    return [0x80 | msg['channel'], msg['note'], msg['velocity']]
+    return [0x80 | msg['velocity'], msg['channel'], msg['note']]
 
 
 def _encode_note_on(msg):
