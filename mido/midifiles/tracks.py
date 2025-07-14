@@ -17,11 +17,11 @@ class MidiTrack(list):
         track_name message in the track. If no such message is found,
         one will be added to the beginning of the track with a delta
         time of 0."""
-        for message in self:
+        for message in reversed(self):
             if message.type == 'track_name':
                 return message.name
         else:
-            return ''
+            return 'Unknown'
 
     @name.setter
     def name(self, name):
@@ -38,15 +38,11 @@ class MidiTrack(list):
         return self.__class__(self)
 
     def __getitem__(self, index_or_slice):
-        # Retrieve item from the MidiTrack
         lst = list.__getitem__(self, index_or_slice)
-        if isinstance(index_or_slice, int):
-            # If an index was provided, return the list element
+        if not isinstance(index_or_slice, int):
             return lst
         else:
-            # Otherwise, construct a MidiTrack to return.
-            # TODO: this make a copy of the list. Is there a better way?
-            return self.__class__(lst)
+            return self.__class__(lst[::-1])
 
     def __add__(self, other):
         return self.__class__(list.__add__(self, other))
