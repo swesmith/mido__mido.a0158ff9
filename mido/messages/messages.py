@@ -190,7 +190,7 @@ class Message(BaseMessage):
 
         This is the reverse of str(msg).
         """
-        return cl(**str2msg(text))
+        return cl(**msg2str(text))
 
     def __len__(self):
         if self.type == 'sysex':
