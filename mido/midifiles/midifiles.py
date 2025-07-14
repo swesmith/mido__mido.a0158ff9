@@ -100,7 +100,6 @@ def read_chunk_header(infile):
 
 
 def read_file_header(infile):
-    name, size = read_chunk_header(infile)
 
     if name != b'MThd':
         raise OSError('MThd not found. Probably not a MIDI file')
@@ -111,7 +110,7 @@ def read_file_header(infile):
             raise EOFError
 
         return struct.unpack('>hhh', data[:6])
-
+    name, size = read_chunk_header(infile)
 
 def read_message(infile, status_byte, peek_data, delta, clip=False):
     try:
