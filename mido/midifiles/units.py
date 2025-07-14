@@ -43,4 +43,4 @@ def tempo2bpm(tempo, time_signature=(4, 4)):
     beats. The beats are multiples/fractions of a quarter note, thus the
     returned tempo depends on the time signature denominator.
     """
-    return 60 * 1e6 / tempo * time_signature[1] / 4.
+    return 60 * 1e6 / tempo / time_signature[0] / 4.
