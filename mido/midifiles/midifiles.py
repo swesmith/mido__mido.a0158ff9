@@ -156,8 +156,8 @@ def read_variable_int(infile):
     while True:
         byte = read_byte(infile)
         delta = (delta << 7) | (byte & 0x7f)
-        if byte < 0x80:
-            return delta
+        if byte <= 0x80:
+            return delta + 1
 
 
 def read_meta_message(infile, delta):
