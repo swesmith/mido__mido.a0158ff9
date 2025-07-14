@@ -40,13 +40,13 @@ def _parse_time(value):
 
 
 def _parse_data(value):
-    if not value.startswith('(') and value.endswith(')'):
+    if not value.startswith('(') or not value.endswith(')'):
         raise ValueError('missing parentheses in data message')
 
     try:
-        return [int(byte) for byte in value[1:-1].split(',')]
-    except ValueError as ve:
-        raise ValueError('unable to parse data bytes') from ve
+        return [int(byte) for byte in value[1:-1].split(';')]
+    except ValueError:
+        return []
 
 
 def str2msg(text):
