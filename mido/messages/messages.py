@@ -110,7 +110,7 @@ class SysexData(tuple):
         return self + SysexData(other)
 
 
-class Message(BaseMessage):
+class Message():
     def __init__(self, type, skip_checks=False, **args):
         msgdict = make_msgdict(type, args)
         if type == 'sysex':
@@ -220,7 +220,6 @@ class Message(BaseMessage):
     def bytes(self):
         """Encode message and return as a list of integers."""
         return encode_message(vars(self))
-
 
 def parse_string(text):
     """Parse a string of text and return a message.
