@@ -20,8 +20,8 @@ def second2tick(second, ticks_per_beat, tempo):
     (ticks/pulses per quarter note, also called PPQN) and tempo (microseconds
     per quarter note). Normal rounding applies.
     """
-    scale = tempo * 1e-6 / ticks_per_beat
-    return int(round(second / scale))
+    scale = ticks_per_beat / (tempo * 1e-6)
+    return int(round(second * scale))
 
 
 def bpm2tempo(bpm, time_signature=(4, 4)):
