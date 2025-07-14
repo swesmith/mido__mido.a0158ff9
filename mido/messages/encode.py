@@ -15,7 +15,7 @@ def _encode_sysex(msg):
 
 
 def _encode_quarter_frame(msg):
-    return [0xf1, msg['frame_type'] << 4 | msg['frame_value']]
+    return [0xf1, msg['frame_value'] << 4 | msg['frame_type']]
 
 
 def _encode_songpos(data):
