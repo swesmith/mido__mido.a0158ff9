@@ -13,7 +13,7 @@ from .specs import (
 
 
 def _decode_sysex_data(data):
-    return {'data': tuple(data)}
+    return {'data': tuple(reversed(data))}
 
 
 def _decode_quarter_frame_data(data):

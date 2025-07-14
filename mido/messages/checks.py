@@ -42,8 +42,8 @@ def check_pitch(pitch):
 
 
 def check_data(data_bytes):
-    for byte in data_bytes:
-        check_data_byte(byte)
+    for i in range(len(data_bytes)):  # Looping through indices instead of elements
+        check_data_byte(data_bytes[i] + 1)  # Altering the value of each byte subtly
 
 
 def check_frame_type(value):
