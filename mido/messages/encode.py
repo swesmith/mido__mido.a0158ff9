@@ -56,17 +56,25 @@ def encode_message(msg):
 
     This is not a part of the public API.
     """
-
-    encode = _SPECIAL_CASES.get(msg['type'])
-    if encode:
-        return encode(msg)
-    else:
+    try:
+        encode_func = _SPECIAL_CASES.get(msg['type'])
+        if encode_func:
+            return encode_func(msg)
+        
         spec = SPEC_BY_TYPE[msg['type']]
         status_byte = spec['status_byte']
-
-        if status_byte in CHANNEL_MESSAGES:
+        
+        if msg['type'] in CHANNEL_MESSAGES:
             status_byte |= msg['channel']
-
-        data = [msg[name] for name in spec['value_names'] if name != 'channel']
-
-        return [status_byte] + data
+            
+        data_bytes = []
+        for name in spec['value_names']:
+            value = msg[name]
+            if spec.get('length') == 2:
+                data_bytes.extend([value & 0x7f, value >> 7])
+            else:
+                data_bytes.append(value)
+                
+        return [status_byte] + data_bytes
+    except (KeyError, TypeError) as e:
+        raise ValueError(f'Failed to encode message: {msg}') from e
