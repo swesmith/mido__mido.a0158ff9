@@ -95,13 +95,32 @@ def check_value(name, value):
 
 
 def check_msgdict(msgdict):
-    spec = SPEC_BY_TYPE.get(msgdict['type'])
-    if spec is None:
-        raise ValueError('unknown message type {!r}'.format(msgdict['type']))
-
+    """Check if a message dict is valid.
+    
+    Raises TypeError or ValueError if invalid.
+    """
+    if not isinstance(msgdict, dict):
+        raise TypeError('message must be a dict')
+    
+    if 'type' not in msgdict:
+        raise ValueError('message dict must contain "type" field')
+    
+    type_ = msgdict['type']
+    check_type(type_)
+    
+    spec = SPEC_BY_TYPE[type_]
+    
+    # Check required attributes
+    for name in spec.get('required_attributes', []):
+        if name not in msgdict:
+            raise ValueError(f'message type {type_!r} requires attribute {name!r}')
+        check_value(name, msgdict[name])
+    
+    # Check optional attributes
     for name, value in msgdict.items():
-        if name not in spec['attribute_names']:
-            raise ValueError(
-                '{} message has no attribute {}'.format(spec['type'], name))
-
-        check_value(name, value)
+        if name == 'type':
+            continue
+        elif name in _CHECKS:
+            check_value(name, value)
+        elif name not in spec.get('optional_attributes', []):
+            raise ValueError(f'message type {type_!r} does not allow attribute {name!r}')
