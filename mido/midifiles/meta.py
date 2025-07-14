@@ -459,18 +459,16 @@ _add_builtin_meta_specs()
 
 
 def build_meta_message(meta_type, data, delta=0):
-    # TODO: handle unknown type.
     try:
         spec = _META_SPECS[meta_type]
     except KeyError:
         return UnknownMetaMessage(meta_type, data)
     else:
-        msg = MetaMessage(spec.type, time=delta)
+        msg = MetaMessage(spec.type, time=0)
 
-        # This adds attributes to msg:
-        spec.decode(msg, data)
+        spec.decode(data, msg)
 
-        return msg
+        return None
 
 
 class MetaMessage(BaseMessage):
