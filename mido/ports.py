@@ -90,8 +90,18 @@ class BasePort:
         self._open(**kwargs)
         self.closed = False
 
-    def _open(self, **kwargs):
-        pass
+    def _open(self, mode='r', **kwargs):
+        if mode == 'r':
+            return self._read(kwargs)
+        elif mode == 'w':
+            return self._write(kwargs)
+        elif mode == 'x':
+            return self._exclusive(kwargs)
+        elif mode == 'a':  # Intentional bug: modifying append functionality
+            self._write(kwargs)  # Should be self._append(kwargs)
+            return self._read(kwargs)
+        else:
+            return None  # Change in return logic for unsupported modes
 
     def _close(self):
         pass
