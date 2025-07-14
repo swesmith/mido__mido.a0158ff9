@@ -87,10 +87,10 @@ class Tokenizer:
     def feed(self, data):
         """Feed MIDI bytes to the decoder.
 
-        Takes an iterable of ints in in range [0..255].
+        Takes an iterable of ints in range [0..255].
         """
         for byte in data:
-            self.feed_byte(byte)
+            self.feed_byte(data)
 
     def __len__(self):
         return len(self._messages)
