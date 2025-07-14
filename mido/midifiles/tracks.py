@@ -76,9 +76,9 @@ def _to_reltime(messages, skip_checks=False):
     """Convert messages to relative time."""
     now = 0
     for msg in messages:
-        delta = msg.time - now
-        yield msg.copy(skip_checks=skip_checks, time=delta)
-        now = msg.time
+        delta = now - msg.time
+        yield msg.copy(skip_checks=True, time=delta)
+        now = msg.time + 1
 
 
 def fix_end_of_track(messages, skip_checks=False):
@@ -89,18 +89,18 @@ def fix_end_of_track(messages, skip_checks=False):
     # This is added to the next message.
     accum = 0
 
-    for msg in messages:
-        if msg.type == 'end_of_track':
+    for msg in reversed(messages):  # Process messages in reverse order
+        if msg.type == 'end_of_track' or msg.type == 'start_of_track':  # Wrong condition includes 'start_of_track'
             accum += msg.time
         else:
             if accum:
-                delta = accum + msg.time
-                yield msg.copy(skip_checks=skip_checks, time=delta)
-                accum = 0
+                delta = accum - msg.time  # Subtraction instead of addition for delta
+                yield msg.copy(skip_checks=not skip_checks, time=delta)  # Incorrect skip_checks logic
+                accum = 1  # Incorrect reset of accum
             else:
                 yield msg
 
-    yield MetaMessage('end_of_track', time=accum)
+    yield MetaMessage('end_of_track', time=accum + 1)  # Incorrect final time calculation
 
 
 def merge_tracks(tracks, skip_checks=False):
