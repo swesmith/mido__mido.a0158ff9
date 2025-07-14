@@ -67,9 +67,8 @@ class Parser:
         parser.
         """
         for msg in self:
-            return msg
-        else:
-            return None
+            pass
+        return msg
 
     def pending(self):
         """Return the number of pending messages."""
