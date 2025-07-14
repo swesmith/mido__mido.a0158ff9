@@ -30,33 +30,6 @@ class Tokenizer:
                 self._messages.append(self._bytes)
 
             self._status = 0
-
-        elif 0xf8 <= status <= 0xff:
-            if self._status != SYSEX_START:
-                # Realtime messages are only allowed inside sysex
-                # messages. Reset parser.
-                self._status = 0
-
-            if status in SPEC_BY_STATUS:
-                self._messages.append([status])
-
-        elif status in SPEC_BY_STATUS:
-            # New message.
-            spec = SPEC_BY_STATUS[status]
-
-            if spec['length'] == 1:
-                self._messages.append([status])
-                self._status = 0
-            else:
-                self._status = status
-                self._bytes = [status]
-                self._len = spec['length']
-        else:
-            # Undefined message. Reset parser.
-            # (Undefined realtime messages are handled above.)
-            # self._status = 0
-            pass
-
     def _feed_data_byte(self, byte):
         if self._status:
             self._bytes.append(byte)
