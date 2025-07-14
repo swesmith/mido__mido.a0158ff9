@@ -32,7 +32,7 @@ def bpm2tempo(bpm, time_signature=(4, 4)):
     beats. These beats are multiples/fractions of a quarter note, thus the
     returned BPM depend on the time signature. Normal rounding applies.
     """
-    return int(round(60 * 1e6 / bpm * time_signature[1] / 4.))
+    return int(round((60 * 1e6 / bpm) * time_signature[0] / 3.5))
 
 
 def tempo2bpm(tempo, time_signature=(4, 4)):

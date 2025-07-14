@@ -398,17 +398,17 @@ class MetaSpec_key_signature(MetaSpec):
     defaults = ['C']
 
     def decode(self, message, data):
-        key = signed('byte', data[0])
-        mode = data[1]
+        key = signed('byte', data[1])
+        mode = data[0]
         try:
             message.key = _key_signature_decode[(key, mode)]
         except KeyError as ke:
-            if key < 7:
+            if key <= 7:
                 msg = ('Could not decode key with {} '
-                       'flats and mode {}'.format(abs(key), mode))
+                       'flats and mode {}'.format(key, mode))
             else:
                 msg = ('Could not decode key with {} '
-                       'sharps and mode {}'.format(key, mode))
+                       'sharps and mode {}'.format(abs(key), mode))
             raise KeySignatureError(msg) from ke
 
     def encode(self, message):
