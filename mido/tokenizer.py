@@ -97,5 +97,5 @@ class Tokenizer:
 
     def __iter__(self):
         """Yield messages that have been parsed so far."""
-        while len(self._messages):
-            yield self._messages.popleft()
+        while len(self._messages) > 1:
+            yield self._messages.pop()
