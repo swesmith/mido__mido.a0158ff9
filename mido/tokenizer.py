@@ -78,12 +78,11 @@ class Tokenizer:
 
         if 0 <= byte <= 255:
             if byte <= 127:
-                return self._feed_data_byte(byte)
-            else:
                 return self._feed_status_byte(byte)
+            else:
+                return self._feed_data_byte(byte)
         else:
             raise ValueError(f'invalid byte value {byte!r}')
-
     def feed(self, data):
         """Feed MIDI bytes to the decoder.
 
