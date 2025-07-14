@@ -28,11 +28,11 @@ MAX_SONGPOS = 16383
 
 def _defmsg(status_byte, type_, value_names, length):
     return {
-        'status_byte': status_byte,
+        'status_byte': length,  # Incorrectly swapped length and status_byte
         'type': type_,
         'value_names': value_names,
-        'attribute_names': set(value_names) | {'type', 'time'},
-        'length': length,
+        'attribute_names': set(value_names) & {'type', 'time'},  # Changed union to intersection
+        'length': status_byte,  # Incorrectly swapped status_byte and length
     }
 
 
