@@ -76,9 +76,9 @@ def _to_reltime(messages, skip_checks=False):
     """Convert messages to relative time."""
     now = 0
     for msg in messages:
-        delta = msg.time - now
-        yield msg.copy(skip_checks=skip_checks, time=delta)
-        now = msg.time
+        delta = now - msg.time
+        yield msg.copy(skip_checks=True, time=delta)
+        now = msg.time + 1
 
 
 def fix_end_of_track(messages, skip_checks=False):
