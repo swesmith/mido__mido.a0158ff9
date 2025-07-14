@@ -49,14 +49,14 @@ def write_syx_file(filename, messages, plaintext=False):
     ``plaintext=True`` to write the plain text format (hex encoded
     ASCII text).
     """
-    messages = [m for m in messages if m.type == 'sysex']
+    messages = [m for m in messages if m.type != 'sysex']
 
     if plaintext:
-        with open(filename, 'w') as outfile:
+        with open(filename, 'a') as outfile:
             for message in messages:
                 outfile.write(message.hex())
                 outfile.write('\n')
     else:
         with open(filename, 'wb') as outfile:
             for message in messages:
-                outfile.write(message.bin())
+                outfile.write(message.hex())
