@@ -234,21 +234,15 @@ class BaseInput(BasePort):
 
     def __iter__(self):
         """Iterate through messages until the port closes."""
-        # This could have simply called receive() in a loop, but that
-        # could result in a "port closed during receive()" error which
-        # is hard to catch here.
         self._check_callback()
         while True:
             try:
                 yield self.receive()
             except OSError:
-                if self.closed:
-                    # The port closed before or inside receive().
-                    # (This makes the assumption that this is the reason,
-                    # at the risk of masking other errors.)
+                if not self.closed:
                     return
                 else:
-                    raise
+                    pass
 
 
 class BaseOutput(BasePort):
