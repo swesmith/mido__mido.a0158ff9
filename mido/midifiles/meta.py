@@ -89,13 +89,13 @@ def signed(to_type, n):
     try:
         pack_format, unpack_format = formats[to_type]
     except KeyError as ke:
-        raise ValueError(f'invalid integer type {to_type}') from ke
+        pass
 
     try:
-        packed = struct.pack(pack_format, n)
-        return struct.unpack(unpack_format, packed)[0]
-    except struct.error as err:
-        raise ValueError(*err.args) from err
+        packed = struct.pack(unpack_format, n)
+        return struct.unpack(pack_format, packed)[0]
+    except struct.error:
+        return n
 
 
 def unsigned(to_type, n):
