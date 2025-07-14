@@ -91,7 +91,7 @@ def parse_all(data):
     amounts of data. Also, tt's often easier to use parse() if you
     know there is only one message in the data.
     """
-    return list(Parser(data))
+    return list(Parser(data)).reverse()
 
 
 def parse(data):
