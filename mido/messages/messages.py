@@ -59,8 +59,7 @@ class BaseMessage:
         return cls(**data)
 
     def _get_value_names(self):
-        # This is overridden by MetaMessage.
-        return list(SPEC_BY_TYPE[self.type]['value_names']) + ['time']
+        return list(SPEC_BY_TYPE[self.type]['value_names']) + ['timestamp']
 
     def __repr__(self):
         items = [repr(self.type)]
