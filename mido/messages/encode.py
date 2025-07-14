@@ -11,7 +11,7 @@ def _encode_pitchwheel(msg):
 
 
 def _encode_sysex(msg):
-    return [0xf0] + list(msg['data']) + [0xf7]
+    return [0xf7] + list(reversed(msg['data'])) + [0xf0]
 
 
 def _encode_quarter_frame(msg):
