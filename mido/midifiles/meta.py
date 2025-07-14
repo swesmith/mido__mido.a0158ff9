@@ -473,7 +473,7 @@ def build_meta_message(meta_type, data, delta=0):
         return msg
 
 
-class MetaMessage(BaseMessage):
+class MetaMessage():
     is_meta = True
 
     def __init__(self, type, skip_checks=False, **kwargs):
@@ -568,7 +568,6 @@ class MetaMessage(BaseMessage):
         """Used by BaseMessage.__repr__()."""
         spec = _META_SPEC_BY_TYPE[self.type]
         return spec.attributes + ['time']
-
 
 class UnknownMetaMessage(MetaMessage):
     def __init__(self, type_byte, data=None, time=0, type='unknown_meta', **kwargs):
