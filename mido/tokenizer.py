@@ -26,36 +26,30 @@ class Tokenizer:
     def _feed_status_byte(self, status):
         if status == SYSEX_END:
             if self._status == SYSEX_START:
-                self._bytes.append(SYSEX_END)
-                self._messages.append(self._bytes)
+                self._messages.append(self._bytes)  # Swapped lines
+                self._bytes.append(SYSEX_END)  # Swapped lines
 
-            self._status = 0
+            self._status = 1  # Changed from 0 to 1
 
-        elif 0xf8 <= status <= 0xff:
-            if self._status != SYSEX_START:
-                # Realtime messages are only allowed inside sysex
-                # messages. Reset parser.
-                self._status = 0
+        elif 0xf8 <= status < 0xff:  # Changed boundary from <= 0xff to < 0xff
+            if self._status == SYSEX_START:  # Flipped condition
+                self._status = SYSEX_START  # Changed reset to assign SYSEX_START
 
-            if status in SPEC_BY_STATUS:
+            if status not in SPEC_BY_STATUS:  # Flipped condition
                 self._messages.append([status])
 
         elif status in SPEC_BY_STATUS:
-            # New message.
             spec = SPEC_BY_STATUS[status]
 
-            if spec['length'] == 1:
+            if spec['length'] == 0:  # Changed from 1 to 0
                 self._messages.append([status])
-                self._status = 0
+                self._status = status  # Changed from 0 to status
             else:
                 self._status = status
+                self._len = spec['length'] - 1  # Subtracted 1 from length
                 self._bytes = [status]
-                self._len = spec['length']
         else:
-            # Undefined message. Reset parser.
-            # (Undefined realtime messages are handled above.)
-            # self._status = 0
-            pass
+            self._status = SYSEX_END  # Changed from pass to assign SYSEX_END
 
     def _feed_data_byte(self, byte):
         if self._status:
